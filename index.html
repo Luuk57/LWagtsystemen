@@ -344,18 +344,18 @@
     .day-cell {
       border-right: 1px solid var(--g-border);
       border-bottom: 1px solid var(--g-border);
-      padding: 6px;
-      min-height: 95px;
+      padding: 5px;
+      min-height: 105px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
     }
     .day-cell:hover { background: #f8f9fa; }
     .day-cell.other-month { background: #fafafa; color: #9aa0a6; }
     .day-num {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -365,6 +365,27 @@
       align-self: center;
     }
     .day-cell.today .day-num { background: var(--g-blue); color: white; font-weight: 700; }
+
+    /* Mini progressiebalk in de dagcel */
+    .day-vocht-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #e8eaed;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 2px;
+    }
+    .day-vocht-bar-fill {
+      height: 100%;
+      transition: width 0.2s;
+    }
+    .day-vocht-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--g-text-sub);
+      text-align: center;
+      line-height: 1.1;
+    }
 
     .event-pill {
       font-size: 12px;
@@ -389,7 +410,7 @@
       gap: 12px;
     }
     .agenda-day-row { display: flex; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #f1f3f4; }
-    .agenda-date-col { width: 90px; flex-shrink: 0; font-weight: 500; color: var(--g-text-sub); }
+    .agenda-date-col { width: 100px; flex-shrink: 0; font-weight: 500; color: var(--g-text-sub); }
     .agenda-events-col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 
     /* Cards & POS */
@@ -409,7 +430,7 @@
       gap: 10px;
     }
     .section-label {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--g-text-sub);
       text-transform: uppercase;
@@ -420,8 +441,8 @@
     .drink-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .drink-chip-wrap {
       display: inline-flex;
@@ -430,7 +451,6 @@
       border: 2px solid var(--g-border);
       background: var(--g-surface);
       overflow: hidden;
-      transition: all 0.15s;
     }
     .drink-chip-wrap.selected {
       background: var(--g-blue);
@@ -439,53 +459,47 @@
     .drink-chip-btn {
       border: none;
       background: transparent;
-      padding: 11px 14px 11px 16px;
-      font-size: 15px;
+      padding: 9px 12px 9px 14px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--g-text);
       cursor: pointer;
     }
-    .drink-chip-wrap.selected .drink-chip-btn {
-      color: #ffffff;
-    }
+    .drink-chip-wrap.selected .drink-chip-btn { color: #ffffff; }
     .drink-chip-del {
       border: none;
       background: transparent;
-      padding: 10px 10px 10px 4px;
+      padding: 8px 8px 8px 2px;
       color: var(--g-text-sub);
       cursor: pointer;
       display: flex;
       align-items: center;
-      font-size: 18px;
+      font-size: 16px;
     }
-    .drink-chip-wrap.selected .drink-chip-del {
-      color: #e8f0fe;
-    }
-    .drink-chip-del:hover {
-      color: var(--g-red);
-    }
+    .drink-chip-wrap.selected .drink-chip-del { color: #e8f0fe; }
+    .drink-chip-del:hover { color: var(--g-red); }
 
     .pos-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .pos-tile {
       background: var(--g-blue-light);
       border: 2px solid var(--g-blue);
       border-radius: 12px;
-      padding: 16px 10px;
+      padding: 14px 8px;
       text-align: center;
       font-weight: 700;
-      font-size: 18px;
+      font-size: 17px;
       color: var(--g-blue-dark);
       cursor: pointer;
       user-select: none;
     }
     .pos-tile:active { transform: scale(0.96); background: #d2e3fc; }
 
-    .progress-bar-bg { height: 24px; background: #e8eaed; border-radius: 12px; overflow: hidden; margin: 12px 0; }
+    .progress-bar-bg { height: 24px; background: #e8eaed; border-radius: 12px; overflow: hidden; margin: 10px 0; }
     .progress-bar-fill { height: 100%; background: var(--g-green); transition: width 0.3s, background 0.3s; }
 
     /* Modals & Forms */
@@ -512,6 +526,33 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .modal-header h3 { font-size: 18px; font-weight: 500; }
+
+    .choice-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 16px;
+      border-radius: 10px;
+      border: 2px solid var(--g-border);
+      background: var(--g-surface);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--g-text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .choice-btn:hover {
+      border-color: var(--g-blue);
+      background: var(--g-blue-light);
+      color: var(--g-blue-dark);
+    }
 
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--g-text-sub); margin-bottom: 6px; }
@@ -681,6 +722,42 @@
     <main class="content" id="mainContent"></main>
   </div>
 
+  <!-- Modal: Keuze bij Vocht in Agenda (Afspraak of Invullen Vochtinname) -->
+  <div class="modal-overlay" id="vochtChoiceModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="vochtChoiceTitle">Vocht — Keuze</h3>
+        <button class="icon-btn" style="width:36px;height:36px;" onclick="closeModal('vochtChoiceModal')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <p id="vochtChoiceSub" style="color:var(--g-text-sub);margin-bottom:14px;font-size:14px;"></p>
+      <div class="choice-btn-stack">
+        <button type="button" class="choice-btn" id="btnChoiceAppointment">
+          <span class="material-symbols-outlined" style="color:var(--g-blue);">event</span>
+          <span>Afspraak</span>
+        </button>
+        <button type="button" class="choice-btn" id="btnChoiceVochtInname">
+          <span class="material-symbols-outlined" style="color:#0288d1;">water_drop</span>
+          <span>Invullen Vochtinname</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Vochtinname Invullen voor Specifieke Agenda-dag (met Progressiebalk) -->
+  <div class="modal-overlay" id="vochtDayModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="vochtDayModalTitle">Vochtinname invullen</h3>
+        <button class="icon-btn" style="width:36px;height:36px;" onclick="closeModal('vochtDayModal')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="vochtDayModalContent"></div>
+    </div>
+  </div>
+
   <!-- Modal: Afspraak Maken / Bewerken -->
   <div class="modal-overlay" id="eventModal">
     <div class="modal-box">
@@ -773,9 +850,6 @@
       navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW info:', err));
     }
 
-    /* ==========================================================
-       1. STATE, INSTELLINGEN & GOOGLE SHEETS SYNC
-       ========================================================== */
     const defaultCategories = [
       { id: 'cat_agenda', name: 'Agenda / Algemeen', color: '#1a73e8', visible: true, locked: true },
       { id: 'cat_vocht', name: 'Vocht', color: '#0288d1', visible: true, locked: false },
@@ -788,6 +862,7 @@
     ];
 
     const defaultDrinks = ['Koffie', 'Thee', 'Water', 'Ranja', 'Frisdrank', 'Toetje', 'Waterijsje'];
+    const mlPresets = [30, 50, 75, 100, 150, 200, 250];
 
     let state = {
       settings: JSON.parse(localStorage.getItem('lw_settings')) || {
@@ -810,7 +885,8 @@
       geluid: JSON.parse(localStorage.getItem('lw_geluid')) || [],
       currentModule: 'agenda',
       currentSub: 'month',
-      viewDate: new Date()
+      viewDate: new Date(),
+      activeVochtDayModalDate: null
     };
 
     function setSyncStatus(mode, text) {
@@ -929,7 +1005,7 @@
         }
       } catch (e) {
         setSyncStatus('err', 'Offline / Fout');
-        if (showAlert) alert('Kon geen verbinding maken met Google Apps Script. Controleer de link en toegang ("Iedereen").');
+        if (showAlert) alert('Kon geen verbinding maken met Google Apps Script.');
       }
     }
 
@@ -944,9 +1020,38 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
-    /* ==========================================================
-       2. ZIJMENU & NAVIGATIE
-       ========================================================== */
+    function getVochtStatsForDate(dateStr) {
+      const limiet = Number(state.settings.vochtLimiet) || 1000;
+      const items = state.vocht.filter(v => v.date === dateStr);
+      const totalMl = items.reduce((sum, item) => sum + Number(item.ml), 0);
+      const pct = Math.min(100, Math.round((totalMl / limiet) * 100));
+      const color = totalMl > limiet ? 'var(--g-red)' : (totalMl >= (limiet * 0.8) ? 'var(--g-amber)' : 'var(--g-green)');
+      return { items, totalMl, limiet, pct, color };
+    }
+
+    function buildVochtProgressHtml(dateStr, compact = false) {
+      const st = getVochtStatsForDate(dateStr);
+      if (compact) {
+        if (st.totalMl === 0) return '';
+        return `
+          <div class="day-vocht-label">${st.totalMl}/${st.limiet}ml</div>
+          <div class="day-vocht-bar-wrap">
+            <div class="day-vocht-bar-fill" style="width:${st.pct}%;background:${st.color};"></div>
+          </div>
+        `;
+      }
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;">
+          <span>Vocht ${dateStr}:</span>
+          <span>${st.totalMl} / ${st.limiet} ml (${st.pct}%)</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${st.pct}%;background:${st.color};"></div>
+        </div>
+      `;
+    }
+
+    /* Zijmenu & Navigatie */
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
 
@@ -998,9 +1103,7 @@
       renderApp();
     });
 
-    /* ==========================================================
-       3. CATEGORIEËN BEHEER
-       ========================================================== */
+    /* Categorieën */
     function renderSidebarCategories() {
       const container = document.getElementById('sidebarCategories');
       container.innerHTML = '';
@@ -1054,10 +1157,127 @@
       closeModal('catModal');
     });
 
-    /* ==========================================================
-       4. AGENDA HERHALINGEN & AFSPRAKEN
-       ========================================================== */
+    /* Modals & Agenda Klikken */
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function isVochtEvent(ev) {
+      if (!ev) return false;
+      const cat = state.categories.find(c => c.id === ev.categoryId);
+      const catName = (cat && cat.name ? cat.name : '').toLowerCase();
+      return ev.categoryId === 'cat_vocht' || catName.includes('vocht');
+    }
+
+    function handleAgendaEventClick(ev, cellDateStr = null) {
+      const targetDate = cellDateStr || ev.date;
+      if (isVochtEvent(ev)) {
+        document.getElementById('vochtChoiceTitle').textContent = ev.title || 'Vocht';
+        document.getElementById('vochtChoiceSub').textContent = `Datum: ${targetDate} — Wat wil je doen?`;
+
+        document.getElementById('btnChoiceAppointment').onclick = () => {
+          closeModal('vochtChoiceModal');
+          openEventModal(ev.date, ev);
+        };
+
+        document.getElementById('btnChoiceVochtInname').onclick = () => {
+          closeModal('vochtChoiceModal');
+          openVochtDayModal(targetDate);
+        };
+
+        document.getElementById('vochtChoiceModal').classList.add('open');
+      } else {
+        openEventModal(ev.date, ev);
+      }
+    }
+
+    function openVochtDayModal(dateStr) {
+      state.activeVochtDayModalDate = dateStr;
+      document.getElementById('vochtDayModalTitle').textContent = `Vochtinname — ${dateStr}`;
+      renderVochtDayModalContent();
+      document.getElementById('vochtDayModal').classList.add('open');
+    }
+
+    function renderVochtDayModalContent() {
+      const dateStr = state.activeVochtDayModalDate || todayISO();
+      const st = getVochtStatsForDate(dateStr);
+      if (!state.selectedDrink && state.drinks.length > 0) state.selectedDrink = state.drinks[0];
+
+      document.getElementById('vochtDayModalContent').innerHTML = `
+        ${buildVochtProgressHtml(dateStr, false)}
+
+        <div class="section-label">Drankje kiezen</div>
+        <div class="drink-chips">
+          ${state.drinks.map(drink => {
+            const isSel = state.selectedDrink === drink;
+            const safeAttr = drink.replace(/'/g, "\\'");
+            return `
+              <div class="drink-chip-wrap ${isSel ? 'selected' : ''}">
+                <button type="button" class="drink-chip-btn" onclick="selectDrinkModal('${safeAttr}')">${drink}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="modalActiveDrink" class="form-control" value="${state.selectedDrink || ''}" placeholder="Drankje">
+        </div>
+
+        <div class="section-label">Hoeveelheid (ml)</div>
+        <div class="pos-grid">
+          ${mlPresets.map(ml => `<div class="pos-tile" onclick="addVochtForModalDate(${ml})">${ml} ml</div>`).join('')}
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input type="number" id="modalCustomMl" class="form-control" placeholder="Eigen ml">
+          <button type="button" class="btn-primary" onclick="addCustomVochtForModalDate()">+ Voeg toe</button>
+        </div>
+
+        <div class="section-label">Invoer op ${dateStr} (${st.items.length})</div>
+        <table class="data-table">
+          <thead><tr><th>Tijd</th><th>Drankje</th><th>ml</th><th></th></tr></thead>
+          <tbody>
+            ${st.items.slice().reverse().map(item => `
+              <tr>
+                <td>${item.time}</td>
+                <td>${item.naam}</td>
+                <td><strong>${item.ml} ml</strong></td>
+                <td><button class="btn-danger" style="padding:3px 7px;" onclick="delVochtModal(${item.id})">Wis</button></td>
+              </tr>
+            `).join('') || '<tr><td colspan="4">Geen vochtinvoer op deze dag.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+
+    window.selectDrinkModal = function(drink) {
+      state.selectedDrink = drink;
+      saveLocal();
+      renderVochtDayModalContent();
+    };
+
+    window.addVochtForModalDate = async function(ml) {
+      const dateStr = state.activeVochtDayModalDate || todayISO();
+      const inp = document.getElementById('modalActiveDrink');
+      const naam = (inp ? inp.value.trim() : '') || state.selectedDrink || 'Drankje';
+      state.selectedDrink = naam;
+      const now = new Date();
+      state.vocht.push({ id: Date.now(), date: dateStr, time: now.toTimeString().slice(0, 5), naam, ml });
+      await saveState();
+      renderVochtDayModalContent();
+      renderApp();
+    };
+
+    window.addCustomVochtForModalDate = async function() {
+      const ml = parseInt(document.getElementById('modalCustomMl').value, 10);
+      if (!ml || ml <= 0) return alert('Vul een geldige hoeveelheid in ml in.');
+      await addVochtForModalDate(ml);
+    };
+
+    window.delVochtModal = async function(id) {
+      state.vocht = state.vocht.filter(v => v.id !== id);
+      await saveState();
+      renderVochtDayModalContent();
+      renderApp();
+    };
 
     document.getElementById('evAllDay').addEventListener('change', (e) => {
       document.getElementById('timeInputGroup').style.display = e.target.checked ? 'none' : 'flex';
@@ -1168,9 +1388,7 @@
       }).sort((a, b) => (b.allDay - a.allDay) || a.startTime.localeCompare(b.startTime));
     }
 
-    /* ==========================================================
-       5. MODULES RENDERING
-       ========================================================== */
+    /* Modules Rendering */
     function renderApp() {
       const main = document.getElementById('mainContent');
       const headerTitle = document.getElementById('headerTitle');
@@ -1207,6 +1425,7 @@
       const year = state.viewDate.getFullYear();
       const month = state.viewDate.getMonth();
       const monthName = state.viewDate.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+      const todayStr = todayISO();
 
       let html = `
         <div class="cal-toolbar">
@@ -1233,21 +1452,22 @@
         html += `<div class="month-grid">`;
         days.forEach(d => html += `<div class="weekday-header">${d}</div>`);
 
-        const todayStr = todayISO();
         for (let i = 0; i < 42; i++) {
           const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
           const cStr = cellDate.getFullYear() + '-' + String(cellDate.getMonth() + 1).padStart(2, '0') + '-' + String(cellDate.getDate()).padStart(2, '0');
           const isOther = cellDate.getMonth() !== month;
           const isToday = cStr === todayStr;
           const dayEvents = getEventsForDate(cellDate);
+          const hasVochtEvent = dayEvents.some(ev => isVochtEvent(ev));
 
           html += `
             <div class="day-cell ${isOther ? 'other-month' : ''} ${isToday ? 'today' : ''}" data-date="${cStr}">
               <div class="day-num">${cellDate.getDate()}</div>
+              ${hasVochtEvent ? buildVochtProgressHtml(cStr, true) : ''}
               ${dayEvents.map(ev => {
                 const cat = state.categories.find(c => c.id === ev.categoryId) || { color: '#1a73e8' };
                 const timePrefix = ev.allDay ? '' : `${ev.startTime} `;
-                return `<div class="event-pill ${ev.allDay ? 'all-day' : ''}" style="background:${cat.color};" data-evid="${ev.id}">${timePrefix}${ev.title}</div>`;
+                return `<div class="event-pill ${ev.allDay ? 'all-day' : ''}" style="background:${cat.color};" data-evid="${ev.id}" data-celldate="${cStr}">${timePrefix}${ev.title}</div>`;
               }).join('')}
             </div>
           `;
@@ -1259,19 +1479,22 @@
         let count = 0;
         for (let i = 0; i < 30; i++) {
           const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+          const dStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
           const evs = getEventsForDate(d);
           if (evs.length > 0) {
             count++;
             const label = d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+            const hasVochtEvent = evs.some(ev => isVochtEvent(ev));
             html += `
               <div class="agenda-day-row">
                 <div class="agenda-date-col">${label}</div>
                 <div class="agenda-events-col">
+                  ${hasVochtEvent ? buildVochtProgressHtml(dStr, false) : ''}
                   ${evs.map(ev => {
                     const cat = state.categories.find(c => c.id === ev.categoryId) || { color: '#1a73e8', name: '' };
                     const timeStr = ev.allDay ? 'Hele dag' : `${ev.startTime} - ${ev.endTime}`;
                     return `
-                      <div class="event-pill" style="background:${cat.color};padding:8px 12px;font-size:14px;" data-evid="${ev.id}">
+                      <div class="event-pill" style="background:${cat.color};padding:8px 12px;font-size:14px;" data-evid="${ev.id}" data-celldate="${dStr}">
                         <strong>${timeStr}</strong> | ${ev.title} <span style="opacity:0.85;">(${cat.name})</span>
                       </div>`;
                   }).join('')}
@@ -1306,32 +1529,25 @@
         pill.addEventListener('click', (e) => {
           e.stopPropagation();
           const ev = state.events.find(item => item.id === pill.getAttribute('data-evid'));
-          if (ev) openEventModal(ev.date, ev);
+          const cellDate = pill.getAttribute('data-celldate');
+          if (ev) handleAgendaEventClick(ev, cellDate);
         });
       });
     }
 
     window.switchAgendaView = function(sub) { state.currentSub = sub; renderApp(); };
 
-    /* --- MODULE 2: VOCHT (SNELKEUZE DRANKJES ZONDER ML + SNELKEUZE HOEVEELHEDEN) --- */
+    /* Vocht Module */
     function renderVochtModule(container) {
       const today = todayISO();
-      const limiet = Number(state.settings.vochtLimiet) || 1000;
-      const todayItems = state.vocht.filter(v => v.date === today);
-      const totalMl = todayItems.reduce((sum, item) => sum + Number(item.ml), 0);
-      const pct = Math.min(100, Math.round((totalMl / limiet) * 100));
-      const barColor = totalMl > limiet ? 'var(--g-red)' : (totalMl >= (limiet * 0.8) ? 'var(--g-amber)' : 'var(--g-green)');
-
-      const mlPresets = [30, 50, 75, 100, 150, 200, 250];
-      if (!state.selectedDrink && state.drinks.length > 0) {
-        state.selectedDrink = state.drinks[0];
-      }
+      const st = getVochtStatsForDate(today);
+      if (!state.selectedDrink && state.drinks.length > 0) state.selectedDrink = state.drinks[0];
 
       container.innerHTML = `
         <div class="module-card">
-          <div class="module-title"><span class="material-symbols-outlined">water_drop</span> Vochtbalans Vandaag: ${totalMl} / ${limiet} ml</div>
+          <div class="module-title"><span class="material-symbols-outlined">water_drop</span> Vochtbalans Vandaag: ${st.totalMl} / ${st.limiet} ml</div>
           <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width:${pct}%;background:${barColor};"></div>
+            <div class="progress-bar-fill" style="width:${st.pct}%;background:${st.color};"></div>
           </div>
 
           <div class="section-label">1. Snelkeuze Drankje (zonder hoeveelheid)</div>
@@ -1374,7 +1590,7 @@
           <table class="data-table">
             <thead><tr><th>Tijd</th><th>Drankje</th><th>Hoeveelheid</th><th>Actie</th></tr></thead>
             <tbody>
-              ${todayItems.slice().reverse().map(item => `
+              ${st.items.slice().reverse().map(item => `
                 <tr>
                   <td>${item.time}</td>
                   <td>${item.naam}</td>
@@ -1388,59 +1604,43 @@
       `;
     }
 
-    window.selectDrink = function(drink) {
-      state.selectedDrink = drink;
-      saveState();
-      renderApp();
-    };
-
+    window.selectDrink = function(drink) { state.selectedDrink = drink; saveState(); renderApp(); };
     window.addDrink = function() {
-      const inp = document.getElementById('newDrinkInput');
-      const name = inp.value.trim();
+      const name = document.getElementById('newDrinkInput').value.trim();
       if (!name) return alert('Vul een dranknaam in.');
-      if (!state.drinks.includes(name)) {
-        state.drinks.push(name);
-      }
+      if (!state.drinks.includes(name)) state.drinks.push(name);
       state.selectedDrink = name;
       saveState();
       renderApp();
     };
-
     window.deleteDrink = function(drink) {
       if (!confirm(`Drankje "${drink}" uit de snelkeuze verwijderen?`)) return;
       state.drinks = state.drinks.filter(d => d !== drink);
-      if (state.selectedDrink === drink) {
-        state.selectedDrink = state.drinks[0] || '';
-      }
+      if (state.selectedDrink === drink) state.selectedDrink = state.drinks[0] || '';
       saveState();
       renderApp();
     };
-
     window.quickLogMl = function(ml) {
       const inputEl = document.getElementById('activeDrinkName');
       const naam = (inputEl ? inputEl.value.trim() : '') || state.selectedDrink || 'Drankje';
       state.selectedDrink = naam;
-      const now = new Date();
-      state.vocht.push({ id: Date.now(), date: todayISO(), time: now.toTimeString().slice(0, 5), naam, ml });
+      state.vocht.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), naam, ml });
       saveState();
       renderApp();
     };
-
     window.addCustomVocht = function() {
       const inputEl = document.getElementById('activeDrinkName');
       const naam = (inputEl ? inputEl.value.trim() : '') || state.selectedDrink || 'Drankje';
       const ml = parseInt(document.getElementById('customVochtMl').value, 10);
       if (!ml || ml <= 0) return alert('Vul een geldige hoeveelheid in ml in.');
       state.selectedDrink = naam;
-      const now = new Date();
-      state.vocht.push({ id: Date.now(), date: todayISO(), time: now.toTimeString().slice(0, 5), naam, ml });
+      state.vocht.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), naam, ml });
       saveState();
       renderApp();
     };
-
     window.delVocht = function(id) { state.vocht = state.vocht.filter(v => v.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 3: VOEDING --- */
+    /* Overige Modules */
     function renderVoedingModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1483,7 +1683,6 @@
     };
     window.delVoeding = function(id) { state.voeding = state.voeding.filter(v => v.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 4: VERVOER --- */
     function renderVervoerModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1532,7 +1731,6 @@
     };
     window.delVervoer = function(id) { state.vervoer = state.vervoer.filter(r => r.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 5: DIALYSE BLOEDDRUK --- */
     function renderDialyseModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1579,7 +1777,6 @@
     };
     window.delDialyse = function(id) { state.dialyse = state.dialyse.filter(m => m.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 6: MEDICATIEINNAME LIJST --- */
     function renderMedicatieModule(container) {
       const today = todayISO();
       container.innerHTML = `
@@ -1631,7 +1828,6 @@
     };
     window.delMed = function(id) { state.medicatie = state.medicatie.filter(m => m.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 7: DIGITAAL ARCHIEF & GOOGLE SHEET INSTELLINGEN --- */
     function renderArchiefModule(container) {
       container.innerHTML = `
         <div class="module-card" style="border:2px solid var(--g-blue);">
@@ -1680,14 +1876,12 @@
         </div>
       `;
     }
-
     window.saveGoogleSettings = async function() {
       state.settings.scriptUrl = document.getElementById('settingScriptUrl').value.trim();
       state.settings.vochtLimiet = Number(document.getElementById('settingVochtLimiet').value) || 1000;
       await saveState();
       alert('Instellingen opgeslagen en gesynchroniseerd met Google Spreadsheet!');
     };
-
     window.addArchief = function() {
       const title = document.getElementById('archTitle').value.trim();
       const body = document.getElementById('archBody').value.trim();
@@ -1698,7 +1892,6 @@
     };
     window.delArchief = function(id) { state.archief = state.archief.filter(a => a.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 8: GELUID OPNEMEN --- */
     let mediaRecorder = null;
     let audioChunks = [];
 
@@ -1800,7 +1993,6 @@
 
     window.delGeluid = function(id) { state.geluid = state.geluid.filter(g => g.id !== id); saveState(); renderApp(); };
 
-    // Start applicatie
     renderSidebarCategories();
     renderApp();
     if (state.settings.scriptUrl) {
@@ -1811,4 +2003,3 @@
   </script>
 </body>
 </html>
- 
