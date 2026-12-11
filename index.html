@@ -523,6 +523,57 @@
     }
     .pos-tile:active { transform: scale(0.96); background: #d2e3fc; }
 
+    /* Grote actieknoppen voor Vervoer Start / Tussenstop / Stop */
+    .big-transport-btn {
+      width: 100%;
+      padding: 18px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+      user-select: none;
+    }
+    .big-transport-btn:active { transform: scale(0.98); }
+    .btn-start-rit { background: var(--g-green); }
+    .btn-stop-rit { background: var(--g-red); }
+    .btn-tussenstop-rit { background: #e37400; }
+
+    .time-action-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 540px) {
+      .time-action-row { grid-template-columns: 1fr; }
+    }
+
+    .tussenstop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+    .tussenstop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #fef7e0;
+      border: 1px solid #feefc3;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
     .progress-bar-bg { height: 24px; background: #e8eaed; border-radius: 12px; overflow: hidden; margin: 10px 0; }
     .progress-bar-fill { height: 100%; background: var(--g-green); transition: width 0.3s, background 0.3s; }
 
@@ -893,6 +944,9 @@
 
     const defaultDrinks = ['Koffie', 'Thee', 'Water', 'Ranja', 'Frisdrank', 'Toetje', 'Waterijsje'];
     const mlPresets = [30, 50, 75, 100, 150, 200, 250];
+    const defaultBedrijven = ['Prive', 'Comtax', 'Bluecab'];
+    const defaultVervoerders = ['Luuk', 'Jenny'];
+    const defaultRoutes = ['Stadskanaal - Emmen', 'Emmen - Stadskanaal'];
 
     let state = {
       settings: JSON.parse(localStorage.getItem('lw_settings')) || {
@@ -901,6 +955,19 @@
       },
       drinks: JSON.parse(localStorage.getItem('lw_drinks')) || defaultDrinks,
       selectedDrink: localStorage.getItem('lw_selected_drink') || 'Koffie',
+      vervoerLists: JSON.parse(localStorage.getItem('lw_vervoer_lists')) || {
+        bedrijven: defaultBedrijven,
+        vervoerders: defaultVervoerders,
+        routes: defaultRoutes
+      },
+      vervoerDraft: JSON.parse(localStorage.getItem('lw_vervoer_draft')) || {
+        bedrijf: 'Prive',
+        vervoerder: 'Luuk',
+        route: '',
+        startTime: '',
+        stopTime: '',
+        tussenstops: []
+      },
       categories: JSON.parse(localStorage.getItem('lw_categories')) || defaultCategories,
       events: JSON.parse(localStorage.getItem('lw_events')) || [],
       vocht: JSON.parse(localStorage.getItem('lw_vocht')) || [],
@@ -967,6 +1034,8 @@
       localStorage.setItem('lw_settings', JSON.stringify(state.settings));
       localStorage.setItem('lw_drinks', JSON.stringify(state.drinks));
       localStorage.setItem('lw_selected_drink', state.selectedDrink);
+      localStorage.setItem('lw_vervoer_lists', JSON.stringify(state.vervoerLists));
+      localStorage.setItem('lw_vervoer_draft', JSON.stringify(state.vervoerDraft));
       localStorage.setItem('lw_categories', JSON.stringify(state.categories));
       localStorage.setItem('lw_events', JSON.stringify(state.events));
       localStorage.setItem('lw_vocht', JSON.stringify(state.vocht));
@@ -994,7 +1063,8 @@
         const settingsToSave = {
           ...state.settings,
           drinksJson: JSON.stringify(state.drinks),
-          selectedDrink: state.selectedDrink
+          selectedDrink: state.selectedDrink,
+          vervoerListsJson: JSON.stringify(state.vervoerLists)
         };
         const res = await fetch(url, {
           method: 'POST',
@@ -1051,6 +1121,18 @@
             if (d.settings.selectedDrink) {
               state.selectedDrink = d.settings.selectedDrink;
             }
+            if (d.settings.vervoerListsJson) {
+              try {
+                const parsedV = JSON.parse(d.settings.vervoerListsJson);
+                if (parsedV) {
+                  state.vervoerLists = {
+                    bedrijven: Array.isArray(parsedV.bedrijven) ? parsedV.bedrijven : defaultBedrijven,
+                    vervoerders: Array.isArray(parsedV.vervoerders) ? parsedV.vervoerders : defaultVervoerders,
+                    routes: Array.isArray(parsedV.routes) ? parsedV.routes : defaultRoutes
+                  };
+                }
+              } catch (e) {}
+            }
           }
           if (d.categories && d.categories.length > 0) state.categories = d.categories;
           if (d.events) state.events = d.events;
@@ -1085,6 +1167,10 @@
     function todayISO() {
       const d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function nowTimeStr() {
+      return new Date().toTimeString().slice(0, 5);
     }
 
     function getVochtStatsForDate(dateStr) {
@@ -1333,8 +1419,7 @@
       const inp = document.getElementById('modalActiveDrink');
       const naam = (inp ? inp.value.trim() : '') || state.selectedDrink || 'Drankje';
       state.selectedDrink = naam;
-      const now = new Date();
-      state.vocht.push({ id: Date.now(), date: dateStr, time: now.toTimeString().slice(0, 5), naam, ml });
+      state.vocht.push({ id: Date.now(), date: dateStr, time: nowTimeStr(), naam, ml });
       await saveState();
       renderVochtDayModalContent();
       renderApp();
@@ -1701,7 +1786,7 @@
       const inputEl = document.getElementById('activeDrinkName');
       const naam = (inputEl ? inputEl.value.trim() : '') || state.selectedDrink || 'Drankje';
       state.selectedDrink = naam;
-      state.vocht.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), naam, ml });
+      state.vocht.push({ id: Date.now(), date: todayISO(), time: nowTimeStr(), naam, ml });
       saveState();
       renderApp();
     };
@@ -1711,13 +1796,13 @@
       const ml = parseInt(document.getElementById('customVochtMl').value, 10);
       if (!ml || ml <= 0) return alert('Vul een geldige hoeveelheid in ml in.');
       state.selectedDrink = naam;
-      state.vocht.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), naam, ml });
+      state.vocht.push({ id: Date.now(), date: todayISO(), time: nowTimeStr(), naam, ml });
       saveState();
       renderApp();
     };
     window.delVocht = function(id) { state.vocht = state.vocht.filter(v => v.id !== id); saveState(); renderApp(); };
 
-    /* Overige Modules */
+    /* Voeding Module */
     function renderVoedingModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1754,60 +1839,282 @@
       const text = document.getElementById('voedingText').value.trim();
       const gewicht = document.getElementById('voedingGewicht').value;
       if (!text && !gewicht) return alert('Vul een maaltijd of gewicht in.');
-      state.voeding.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), text: text || 'Gewichtsmeting', gewicht });
+      state.voeding.push({ id: Date.now(), date: todayISO(), time: nowTimeStr(), text: text || 'Gewichtsmeting', gewicht });
       saveState();
       renderApp();
     };
     window.delVoeding = function(id) { state.voeding = state.voeding.filter(v => v.id !== id); saveState(); renderApp(); };
 
+    /* --- MODULE 4: VERVOER (MET ZELFLERENDE DROPDOWNS + GROTE KNOPPEN START / TUSSENSTOP / STOP) --- */
+    function learnVervoerItem(listKey, value) {
+      const v = (value || '').trim();
+      if (!v) return false;
+      if (!state.vervoerLists[listKey]) state.vervoerLists[listKey] = [];
+      if (!state.vervoerLists[listKey].includes(v)) {
+        state.vervoerLists[listKey].push(v);
+        return true;
+      }
+      return false;
+    }
+
+    function syncDraftFromInputs() {
+      const b = document.getElementById('vervoerBedrijfInput');
+      const v = document.getElementById('vervoerderInput');
+      const r = document.getElementById('vervoerRouteInput');
+      const st = document.getElementById('vervoerStartTimeInput');
+      const sp = document.getElementById('vervoerStopTimeInput');
+      if (b) state.vervoerDraft.bedrijf = b.value;
+      if (v) state.vervoerDraft.vervoerder = v.value;
+      if (r) state.vervoerDraft.route = r.value;
+      if (st) state.vervoerDraft.startTime = st.value;
+      if (sp) state.vervoerDraft.stopTime = sp.value;
+      saveLocal();
+    }
+
     function renderVervoerModule(container) {
+      const draft = state.vervoerDraft;
+      const bedrijven = state.vervoerLists.bedrijven || [];
+      const vervoerders = state.vervoerLists.vervoerders || [];
+      const routes = state.vervoerLists.routes || [];
+
       container.innerHTML = `
         <div class="module-card">
           <div class="module-title"><span class="material-symbols-outlined">directions_car</span> Rit Registreren</div>
-          <div class="pos-grid" style="grid-template-columns:repeat(3,1fr);">
-            <div class="pos-tile" onclick="selectVervoerType('Prive')">Privé</div>
-            <div class="pos-tile" onclick="selectVervoerType('Comtax')">Comtax</div>
-            <div class="pos-tile" onclick="selectVervoerType('Bluecab')">Bluecab</div>
-          </div>
+
+          <!-- 1. BEDRIJF (zelflerend) -->
           <div class="form-group">
-            <label>Gekozen Vervoerder</label>
-            <input type="text" id="vervoerType" class="form-control" value="Prive">
+            <label>Bedrijf (kies of typ nieuw — wordt automatisch onthouden)</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+              <select class="form-control" style="max-width:200px;" onchange="pickVervoerOption('bedrijf', this.value)">
+                <option value="">-- Kies bedrijf --</option>
+                ${bedrijven.map(b => `<option value="${b}" ${draft.bedrijf === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+              <input type="text" id="vervoerBedrijfInput" class="form-control" value="${draft.bedrijf || ''}" placeholder="Bijv. Prive, Comtax, Bluecab..." oninput="syncDraftFromInputs()">
+            </div>
           </div>
+
+          <!-- 2. VERVOERDER (zelflerend) -->
           <div class="form-group">
-            <label>Bestemming / Traject</label>
-            <input type="text" id="vervoerRoute" class="form-control" placeholder="Van - Naar">
+            <label>Vervoerder / Chauffeur (kies of typ nieuw)</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+              <select class="form-control" style="max-width:200px;" onchange="pickVervoerOption('vervoerder', this.value)">
+                <option value="">-- Kies vervoerder --</option>
+                ${vervoerders.map(v => `<option value="${v}" ${draft.vervoerder === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+              <input type="text" id="vervoerderInput" class="form-control" value="${draft.vervoerder || ''}" placeholder="Naam chauffeur / vervoerder..." oninput="syncDraftFromInputs()">
+            </div>
           </div>
-          <button class="btn-primary" onclick="addVervoer()">Rit Opslaan</button>
+
+          <!-- 3. VAN - NAAR (zelflerend) -->
+          <div class="form-group">
+            <label>Van - Naar (kies of typ traject)</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+              <select class="form-control" style="max-width:220px;" onchange="pickVervoerOption('route', this.value)">
+                <option value="">-- Kies Van - Naar --</option>
+                ${routes.map(r => `<option value="${r}" ${draft.route === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+              <input type="text" id="vervoerRouteInput" class="form-control" value="${draft.route || ''}" placeholder="Bijv. Stadskanaal - Emmen" oninput="syncDraftFromInputs()">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- 4. STARTTIJD MET GROTE KNOP START -->
+          <div class="section-label">Starttijd</div>
+          <div class="time-action-row">
+            <input type="time" id="vervoerStartTimeInput" class="form-control" style="font-size:18px;font-weight:700;text-align:center;" value="${draft.startTime || ''}" oninput="syncDraftFromInputs()">
+            <button type="button" class="big-transport-btn btn-start-rit" onclick="pressStartRit()">
+              <span class="material-symbols-outlined">play_arrow</span>
+              <span>START</span>
+            </button>
+          </div>
+
+          <!-- 5. TUSSENSTOP EN TIJD MET GROTE KNOP OM DAT VAST TE LEGGEN -->
+          <div class="section-label">Tussenstop & Tijd</div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <select class="form-control" style="max-width:200px;" onchange="if(this.value) document.getElementById('tussenstopLocatieInput').value = this.value;">
+              <option value="">-- Kies locatie --</option>
+              ${routes.map(r => `<option value="${r}">${r}</option>`).join('')}
+            </select>
+            <input type="text" id="tussenstopLocatieInput" class="form-control" placeholder="Locatie / omschrijving tussenstop (optioneel)">
+          </div>
+          <button type="button" class="big-transport-btn btn-tussenstop-rit" style="margin-bottom:12px;" onclick="pressTussenstopRit()">
+            <span class="material-symbols-outlined">pause_circle</span>
+            <span>TUSSENSTOP VASTLEGGEN (${nowTimeStr()})</span>
+          </button>
+
+          ${(draft.tussenstops && draft.tussenstops.length > 0) ? `
+            <div class="tussenstop-list">
+              ${draft.tussenstops.map((ts, idx) => `
+                <div class="tussenstop-item">
+                  <span><strong>${ts.tijd}</strong> — ${ts.locatie}</span>
+                  <button type="button" class="btn-danger" style="padding:4px 8px;" onclick="removeDraftTussenstop(${idx})">Wis</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- 6. STOPTIJDEN MET GROTE KNOP STOP -->
+          <div class="section-label">Stoptijd</div>
+          <div class="time-action-row">
+            <input type="time" id="vervoerStopTimeInput" class="form-control" style="font-size:18px;font-weight:700;text-align:center;" value="${draft.stopTime || ''}" oninput="syncDraftFromInputs()">
+            <button type="button" class="big-transport-btn btn-stop-rit" onclick="pressStopRit()">
+              <span class="material-symbols-outlined">stop</span>
+              <span>STOP</span>
+            </button>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+            <button type="button" class="btn-primary" style="flex:1;padding:14px;font-size:16px;" onclick="saveCompleteRit()">Rit Definitief Opslaan</button>
+            <button type="button" class="btn-today" onclick="resetVervoerDraft()">Wissen / Nieuwe Rit</button>
+          </div>
         </div>
+
         <div class="module-card">
-          <h3>Rittenlijst</h3>
+          <h3>Rittenoverzicht</h3>
           <table class="data-table">
-            <thead><tr><th>Datum</th><th>Vervoer</th><th>Traject</th><th></th></tr></thead>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Bedrijf / Vervoerder</th>
+                <th>Van - Naar</th>
+                <th>Start - Stop</th>
+                <th>Tussenstops</th>
+                <th></th>
+              </tr>
+            </thead>
             <tbody>
-              ${state.vervoer.slice().reverse().map(r => `
-                <tr>
-                  <td>${r.date} ${r.time}</td>
-                  <td><strong>${r.type}</strong></td>
-                  <td>${r.route}</td>
-                  <td><button class="btn-danger" style="padding:4px 8px;" onclick="delVervoer(${r.id})">Wis</button></td>
-                </tr>
-              `).join('') || '<tr><td colspan="4">Geen ritten geregistreerd.</td></tr>'}
+              ${state.vervoer.slice().reverse().map(r => {
+                const bedrijf = r.bedrijf || r.type || '-';
+                const vervoerder = r.vervoerder || '-';
+                const startT = r.startTime || r.time || '-';
+                const stopT = r.stopTime || '-';
+                const tsText = (r.tussenstops && r.tussenstops.length > 0)
+                  ? r.tussenstops.map(t => `${t.tijd} (${t.locatie})`).join(', ')
+                  : '-';
+                return `
+                  <tr>
+                    <td>${r.date}</td>
+                    <td><strong>${bedrijf}</strong><br><span style="color:var(--g-text-sub);font-size:13px;">${vervoerder}</span></td>
+                    <td>${r.route || '-'}</td>
+                    <td><strong>${startT}</strong> - <strong>${stopT}</strong></td>
+                    <td>${tsText}</td>
+                    <td><button class="btn-danger" style="padding:4px 8px;" onclick="delVervoer(${r.id})">Wis</button></td>
+                  </tr>
+                `;
+              }).join('') || '<tr><td colspan="6">Geen ritten geregistreerd.</td></tr>'}
             </tbody>
           </table>
         </div>
       `;
     }
-    window.selectVervoerType = function(t) { document.getElementById('vervoerType').value = t; };
-    window.addVervoer = function() {
-      const type = document.getElementById('vervoerType').value.trim();
-      const route = document.getElementById('vervoerRoute').value.trim();
-      if (!route) return alert('Vul een bestemming in.');
-      state.vervoer.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), type, route });
-      saveState();
+
+    window.pickVervoerOption = function(field, val) {
+      if (!val) return;
+      state.vervoerDraft[field] = val;
+      saveLocal();
       renderApp();
     };
+
+    window.pressStartRit = async function() {
+      syncDraftFromInputs();
+      const t = nowTimeStr();
+      state.vervoerDraft.startTime = t;
+      learnVervoerItem('bedrijven', state.vervoerDraft.bedrijf);
+      learnVervoerItem('vervoerders', state.vervoerDraft.vervoerder);
+      learnVervoerItem('routes', state.vervoerDraft.route);
+      await saveState();
+      renderApp();
+    };
+
+    window.pressTussenstopRit = async function() {
+      syncDraftFromInputs();
+      const locInput = document.getElementById('tussenstopLocatieInput');
+      const locatie = (locInput ? locInput.value.trim() : '') || 'Tussenstop';
+      const tijd = nowTimeStr();
+      if (!state.vervoerDraft.tussenstops) state.vervoerDraft.tussenstops = [];
+      state.vervoerDraft.tussenstops.push({ tijd, locatie });
+      if (locatie !== 'Tussenstop') {
+        learnVervoerItem('routes', locatie);
+      }
+      await saveState();
+      renderApp();
+    };
+
+    window.removeDraftTussenstop = function(idx) {
+      state.vervoerDraft.tussenstops.splice(idx, 1);
+      saveLocal();
+      renderApp();
+    };
+
+    window.pressStopRit = async function() {
+      syncDraftFromInputs();
+      const t = nowTimeStr();
+      state.vervoerDraft.stopTime = t;
+      if (!state.vervoerDraft.startTime) {
+        state.vervoerDraft.startTime = t;
+      }
+      await saveState();
+      renderApp();
+    };
+
+    window.saveCompleteRit = async function() {
+      syncDraftFromInputs();
+      const bedrijf = (state.vervoerDraft.bedrijf || '').trim() || 'Prive';
+      const vervoerder = (state.vervoerDraft.vervoerder || '').trim();
+      const route = (state.vervoerDraft.route || '').trim();
+      const startTime = state.vervoerDraft.startTime || nowTimeStr();
+      const stopTime = state.vervoerDraft.stopTime || nowTimeStr();
+      const tussenstops = state.vervoerDraft.tussenstops || [];
+
+      if (!route) return alert('Vul een Van - Naar traject in.');
+
+      learnVervoerItem('bedrijven', bedrijf);
+      learnVervoerItem('vervoerders', vervoerder);
+      learnVervoerItem('routes', route);
+
+      state.vervoer.push({
+        id: Date.now(),
+        date: todayISO(),
+        time: startTime,
+        type: bedrijf,
+        bedrijf,
+        vervoerder,
+        route,
+        startTime,
+        stopTime,
+        tussenstops
+      });
+
+      state.vervoerDraft = {
+        bedrijf,
+        vervoerder,
+        route: '',
+        startTime: '',
+        stopTime: '',
+        tussenstops: []
+      };
+
+      await saveState();
+      renderApp();
+    };
+
+    window.resetVervoerDraft = function() {
+      state.vervoerDraft = {
+        bedrijf: state.vervoerDraft.bedrijf || 'Prive',
+        vervoerder: state.vervoerDraft.vervoerder || '',
+        route: '',
+        startTime: '',
+        stopTime: '',
+        tussenstops: []
+      };
+      saveLocal();
+      renderApp();
+    };
+
     window.delVervoer = function(id) { state.vervoer = state.vervoer.filter(r => r.id !== id); saveState(); renderApp(); };
 
+    /* Dialyse Module */
     function renderDialyseModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1848,12 +2155,13 @@
       const pulse = document.getElementById('bpPulse').value;
       const note = document.getElementById('bpNote').value.trim();
       if (!sys || !dia) return alert('Vul boven- en onderdruk in.');
-      state.dialyse.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), sys, dia, pulse, note });
+      state.dialyse.push({ id: Date.now(), date: todayISO(), time: nowTimeStr(), sys, dia, pulse, note });
       saveState();
       renderApp();
     };
     window.delDialyse = function(id) { state.dialyse = state.dialyse.filter(m => m.id !== id); saveState(); renderApp(); };
 
+    /* Medicatie Module */
     function renderMedicatieModule(container) {
       const today = todayISO();
       container.innerHTML = `
@@ -1905,12 +2213,34 @@
     };
     window.delMed = function(id) { state.medicatie = state.medicatie.filter(m => m.id !== id); saveState(); renderApp(); };
 
+    /* Archief & Instellingen (inclusief Zelflerende Vervoer-lijsten) */
+    function renderVervoerListEditor(title, listKey, placeholder) {
+      const items = state.vervoerLists[listKey] || [];
+      return `
+        <div class="form-group" style="margin-top:14px;">
+          <label><strong>${title}</strong></label>
+          <div class="drink-chips">
+            ${items.map((val, idx) => `
+              <div class="drink-chip-wrap">
+                <span class="drink-chip-btn" style="cursor:default;">${val}</span>
+                <button type="button" class="drink-chip-del" title="Verwijder" onclick="deleteVervoerListItem('${listKey}', ${idx})">✕</button>
+              </div>
+            `).join('') || '<span style="color:var(--g-text-sub);font-size:13px;">Nog geen items.</span>'}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="addList_${listKey}" class="form-control" placeholder="${placeholder}">
+            <button type="button" class="btn-today" onclick="addVervoerListItem('${listKey}')">+ Toevoegen</button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderArchiefModule(container) {
       container.innerHTML = `
         <div class="module-card" style="border:2px solid var(--g-blue);">
           <div class="module-title"><span class="material-symbols-outlined" style="color:var(--g-blue);">cloud_sync</span> Google Spreadsheet Koppeling (Code.gs Link) & Instellingen</div>
           <p style="margin-bottom:14px;color:var(--g-text-sub);font-size:14px;">
-            Plak hieronder de Web-app URL van je Google Apps Script (<code>Code.gs</code>). Alle gegevens en instellingen worden dan automatisch in je Google Spreadsheet opgeslagen en tussen apparaten gesynchroniseerd.
+            Plak hieronder de Web-app URL van je Google Apps Script (<code>Code.gs</code>). Alle gegevens en zelflerende lijsten worden automatisch in je Google Spreadsheet opgeslagen.
           </p>
           <div class="form-group">
             <label>Google Apps Script URL (Code.gs link)</label>
@@ -1924,6 +2254,16 @@
             <button class="btn-primary" onclick="saveGoogleSettings()">Opslaan & Naar Sheet Schrijven</button>
             <button class="btn-today" onclick="pullFromGoogleSheet(true)">Gegevens Ophalen uit Sheet</button>
           </div>
+        </div>
+
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">directions_car</span> Zelflerende Dropdowns — Vervoer</div>
+          <p style="color:var(--g-text-sub);font-size:14px;margin-bottom:8px;">
+            Nieuwe invoer in de Vervoer-module wordt hier automatisch aan toegevoegd. Je kunt items hier ook handmatig toevoegen of verwijderen.
+          </p>
+          ${renderVervoerListEditor('Bedrijf (zelflerend)', 'bedrijven', 'Nieuw bedrijf toevoegen...')}
+          ${renderVervoerListEditor('Vervoerder (zelflerend)', 'vervoerders', 'Nieuwe vervoerder toevoegen...')}
+          ${renderVervoerListEditor('Van - Naar (zelflerend)', 'routes', 'Nieuw traject toevoegen (bijv. Stadskanaal - Groningen)...')}
         </div>
 
         <div class="module-card">
@@ -1953,6 +2293,22 @@
         </div>
       `;
     }
+
+    window.addVervoerListItem = async function(listKey) {
+      const inp = document.getElementById('addList_' + listKey);
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return alert('Vul eerst een waarde in.');
+      learnVervoerItem(listKey, val);
+      await saveState();
+      renderApp();
+    };
+
+    window.deleteVervoerListItem = async function(listKey, idx) {
+      state.vervoerLists[listKey].splice(idx, 1);
+      await saveState();
+      renderApp();
+    };
+
     window.saveGoogleSettings = async function() {
       state.settings.scriptUrl = document.getElementById('settingScriptUrl').value.trim();
       state.settings.vochtLimiet = Number(document.getElementById('settingVochtLimiet').value) || 1000;
@@ -1969,6 +2325,7 @@
     };
     window.delArchief = function(id) { state.archief = state.archief.filter(a => a.id !== id); saveState(); renderApp(); };
 
+    /* Geluid Opnemen */
     let mediaRecorder = null;
     let audioChunks = [];
 
@@ -2013,8 +2370,7 @@
           const blob = new Blob(audioChunks, { type: 'audio/webm' });
           stream.getTracks().forEach(t => t.stop());
 
-          const now = new Date();
-          const timeStr = now.toTimeString().slice(0, 5);
+          const timeStr = nowTimeStr();
           const fileName = `Opname_${todayISO()}_${timeStr.replace(':', '-')}.webm`;
           let driveUrl = '';
 
