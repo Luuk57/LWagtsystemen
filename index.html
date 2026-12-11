@@ -4,14 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#1a73e8">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>L. Wagt Systems - Persoonlijk Dashboard</title>
 
-  <!-- Dynamische SVG Favicon & App Icon -->
-  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
-  <link id="dynamic-manifest" rel="manifest" href="">
+  <!-- Losse Manifest & Losse PNG Iconen -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
 
   <!-- Google Fonts: Roboto & Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,7 +147,6 @@
       flex-shrink: 0;
     }
 
-    /* Desktop/Tablet gedraging */
     @media (min-width: 900px) {
       aside.sidebar.closed {
         margin-left: calc(var(--sidebar-width) * -1);
@@ -153,7 +154,6 @@
       .sidebar-backdrop { display: none !important; }
     }
 
-    /* Mobiel gedraging */
     @media (max-width: 899px) {
       aside.sidebar {
         position: fixed;
@@ -176,7 +176,6 @@
     }
     .sidebar-backdrop.visible { display: block; }
 
-    /* Google "Maken" knop in zijmenu */
     .fab-create-wrapper {
       padding: 16px;
     }
@@ -200,7 +199,6 @@
       background: #f6fafe;
     }
 
-    /* Menu Items & Submenu's */
     .nav-group {
       padding: 4px 8px;
     }
@@ -257,7 +255,6 @@
       margin: 8px 0;
     }
 
-    /* Categorieën sectie in zijmenu */
     .cat-header {
       display: flex;
       align-items: center;
@@ -308,7 +305,6 @@
     }
     .cat-del-btn:hover { color: var(--g-red); background: #fce8e6; }
 
-    /* Main Content Area */
     main.content {
       flex: 1;
       overflow-y: auto;
@@ -317,7 +313,6 @@
       flex-direction: column;
     }
 
-    /* Agenda Stijlen (Google Calendar look) */
     .cal-toolbar {
       display: flex;
       align-items: center;
@@ -361,7 +356,6 @@
       color: var(--g-blue);
     }
 
-    /* Maandraster */
     .month-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -427,7 +421,6 @@
       font-weight: 700;
     }
 
-    /* Planning / Lijst weergave */
     .agenda-list {
       background: var(--g-surface);
       border: 1px solid var(--g-border);
@@ -456,7 +449,6 @@
       gap: 6px;
     }
 
-    /* Module Kaarten & POS Tegels */
     .module-card {
       background: var(--g-surface);
       border: 1px solid var(--g-border);
@@ -505,7 +497,6 @@
       transition: width 0.3s, background 0.3s;
     }
 
-    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -636,7 +627,6 @@
       </div>
 
       <nav class="nav-group">
-        <!-- Hoofdmodule: Agenda met Submenu -->
         <div class="nav-item active expanded" data-toggle="sub-agenda">
           <span class="material-symbols-outlined">calendar_month</span>
           <span>Agenda</span>
@@ -647,7 +637,6 @@
           <div class="submenu-item" data-module="agenda" data-sub="list">Planning & Herhalingen</div>
         </div>
 
-        <!-- Vocht met Submenu -->
         <div class="nav-item" data-toggle="sub-vocht">
           <span class="material-symbols-outlined">water_drop</span>
           <span>Vocht</span>
@@ -658,7 +647,6 @@
           <div class="submenu-item" data-module="vocht" data-sub="log">Daglogboek (1000ml)</div>
         </div>
 
-        <!-- Voeding met Submenu -->
         <div class="nav-item" data-toggle="sub-voeding">
           <span class="material-symbols-outlined">restaurant</span>
           <span>Voeding</span>
@@ -669,7 +657,6 @@
           <div class="submenu-item" data-module="voeding" data-sub="overzicht">Overzicht</div>
         </div>
 
-        <!-- Vervoer met Submenu -->
         <div class="nav-item" data-toggle="sub-vervoer">
           <span class="material-symbols-outlined">directions_car</span>
           <span>Vervoer</span>
@@ -680,7 +667,6 @@
           <div class="submenu-item" data-module="vervoer" data-sub="rittenlijst">Rittenoverzicht</div>
         </div>
 
-        <!-- Dialyse Bloeddruk met Submenu -->
         <div class="nav-item" data-toggle="sub-dialyse">
           <span class="material-symbols-outlined">monitor_heart</span>
           <span>Dialyse Bloeddruk</span>
@@ -691,7 +677,6 @@
           <div class="submenu-item" data-module="dialyse" data-sub="historie">Meetwaarden</div>
         </div>
 
-        <!-- Medicatieinname lijst -->
         <div class="nav-item" data-toggle="sub-medicatie">
           <span class="material-symbols-outlined">medication</span>
           <span>Medicatieinname lijst</span>
@@ -702,7 +687,6 @@
           <div class="submenu-item" data-module="medicatie" data-sub="beheer">Medicijnen Beheren</div>
         </div>
 
-        <!-- Digitaal Archief -->
         <div class="nav-item" data-toggle="sub-archief">
           <span class="material-symbols-outlined">folder_open</span>
           <span>Digitaal Archief</span>
@@ -710,10 +694,9 @@
         </div>
         <div class="submenu" id="sub-archief">
           <div class="submenu-item" data-module="archief" data-sub="notities">Documenten & Notities</div>
-          <div class="submenu-item" data-module="archief" data-sub="backup">Backup / Export JSON</div>
+          <div class="submenu-item" data-module="archief" data-sub="backup">PNG Iconen & Back-up</div>
         </div>
 
-        <!-- Geluid opnemen -->
         <div class="nav-item" data-toggle="sub-geluid">
           <span class="material-symbols-outlined">mic</span>
           <span>Geluid opnemen</span>
@@ -727,7 +710,6 @@
 
       <div class="divider"></div>
 
-      <!-- Agenda Categorieën -->
       <div class="cat-header">
         <span>Mijn Categorieën</span>
         <button class="icon-btn" style="width:32px;height:32px;" id="btnOpenCatModal" title="Nieuwe categorie">
@@ -737,7 +719,6 @@
       <div class="cat-list" id="sidebarCategories"></div>
     </aside>
 
-    <!-- Hoofdscherm -->
     <main class="content" id="mainContent"></main>
   </div>
 
@@ -830,41 +811,54 @@
 
   <script>
     /* ==========================================================
-       1. INGEBOUWDE SVG ICONEN & PWA MANIFEST GENERATOR
+       1. SERVICE WORKER REGISTRATIE & PNG ICON GENERATOR
        ========================================================== */
-    (function setupPWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#1a73e8"/>
-        <rect x="64" y="96" width="384" height="352" rx="36" fill="#ffffff"/>
-        <path d="M64 132c0-19.9 16.1-36 36-36h312c19.9 0 36 16.1 36 36v52H64v-52z" fill="#1557b0"/>
-        <text x="256" y="345" font-family="Arial, sans-serif" font-weight="bold" font-size="155" fill="#1a73e8" text-anchor="middle">LW</text>
-      </svg>`;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW info:', err));
+    }
 
-      const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-      document.getElementById('dynamic-favicon').href = svgDataUrl;
-      document.getElementById('dynamic-apple-icon').href = svgDataUrl;
+    function downloadPngIcon(size, filename) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
 
-      const manifest = {
-        name: "L. Wagt Systems",
-        short_name: "L.Wagt",
-        start_url: "./index.html",
-        display: "standalone",
-        background_color: "#f8f9fa",
-        theme_color: "#1a73e8",
-        orientation: "any",
-        icons: [
-          { src: svgDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: svgDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
+      const r = size * 0.22;
+      ctx.fillStyle = '#1a73e8';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, r);
+      ctx.fill();
 
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      document.getElementById('dynamic-manifest').href = URL.createObjectURL(manifestBlob);
+      const pad = size * 0.13;
+      const cardTop = size * 0.19;
+      const cardW = size - pad * 2;
+      const cardH = size * 0.67;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(pad, cardTop, cardW, cardH, size * 0.07);
+      ctx.fill();
 
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW info:', err));
-      }
-    })();
+      const barH = size * 0.11;
+      ctx.fillStyle = '#1557b0';
+      ctx.beginPath();
+      ctx.roundRect(pad, cardTop, cardW, barH, [size * 0.07, size * 0.07, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#1a73e8';
+      ctx.font = `bold ${Math.round(size * 0.30)}px Roboto, Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LW', size / 2, cardTop + barH + ((cardH - barH) / 2) + (size * 0.02));
+
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    }
 
     /* ==========================================================
        2. DATA OPSLAG & STANDAARD CATEGORIEËN
@@ -919,7 +913,6 @@
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
 
-    // Standaard dichtklappen op smalle schermen
     if (window.innerWidth < 900) {
       sidebar.classList.add('closed');
     }
@@ -936,7 +929,6 @@
       backdrop.classList.remove('visible');
     });
 
-    // Submenu uitklappen
     document.querySelectorAll('.nav-item[data-toggle]').forEach(item => {
       item.addEventListener('click', () => {
         const subId = item.getAttribute('data-toggle');
@@ -946,7 +938,6 @@
       });
     });
 
-    // Submenu item selecteren
     document.querySelectorAll('.submenu-item').forEach(subItem => {
       subItem.addEventListener('click', () => {
         document.querySelectorAll('.submenu-item').forEach(s => s.classList.remove('active'));
@@ -1121,7 +1112,6 @@
       }
     });
 
-    // Controleer of een afspraak (incl. herhalingen) op een specifieke datum valt
     function getEventsForDate(targetDate) {
       const tStr = targetDate.getFullYear() + '-' + String(targetDate.getMonth() + 1).padStart(2, '0') + '-' + String(targetDate.getDate()).padStart(2, '0');
       const tMidnight = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
@@ -1136,7 +1126,7 @@
         if (ev.date === tStr) return true;
 
         const diffDays = Math.round((tMidnight - sMidnight) / (1000 * 60 * 60 * 24));
-        const dow = tMidnight.getDay(); // 0=Zo, 1=Ma, 2=Di, 3=Wo, 4=Do, 5=Vr, 6=Za
+        const dow = tMidnight.getDay();
 
         switch (ev.repeat) {
           case 'elke_dag': return true;
@@ -1185,7 +1175,6 @@
       }
     }
 
-    /* --- MODULE 1: AGENDA (Google Calendar Stijl) --- */
     function renderAgendaModule(container) {
       const year = state.viewDate.getFullYear();
       const month = state.viewDate.getMonth();
@@ -1208,7 +1197,7 @@
       if (state.currentSub === 'month') {
         const firstDay = new Date(year, month, 1);
         let startOffset = firstDay.getDay() - 1;
-        if (startOffset < 0) startOffset = 6; // Maandag als eerste dag
+        if (startOffset < 0) startOffset = 6;
 
         const startDate = new Date(year, month, 1 - startOffset);
         const days = ['MA', 'DI', 'WO', 'DO', 'VR', 'ZA', 'ZO'];
@@ -1237,7 +1226,6 @@
         }
         html += `</div>`;
       } else {
-        // Planning weergave (komende 30 dagen)
         html += `<div class="agenda-list">`;
         const base = new Date();
         let count = 0;
@@ -1300,7 +1288,6 @@
       renderApp();
     };
 
-    /* --- MODULE 2: VOCHT --- */
     function renderVochtModule(container) {
       const today = todayISO();
       const todayItems = state.vocht.filter(v => v.date === today);
@@ -1354,13 +1341,7 @@
 
     window.addVocht = function(naam, ml) {
       const now = new Date();
-      state.vocht.push({
-        id: Date.now(),
-        date: todayISO(),
-        time: now.toTimeString().slice(0, 5),
-        naam,
-        ml
-      });
+      state.vocht.push({ id: Date.now(), date: todayISO(), time: now.toTimeString().slice(0, 5), naam, ml });
       saveState();
       renderApp();
     };
@@ -1376,7 +1357,6 @@
       renderApp();
     };
 
-    /* --- MODULE 3: VOEDING --- */
     function renderVoedingModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1413,23 +1393,12 @@
       const text = document.getElementById('voedingText').value.trim();
       const gewicht = document.getElementById('voedingGewicht').value;
       if (!text && !gewicht) return alert('Vul een maaltijd of gewicht in.');
-      state.voeding.push({
-        id: Date.now(),
-        date: todayISO(),
-        time: new Date().toTimeString().slice(0, 5),
-        text: text || 'Gewichtsmeting',
-        gewicht
-      });
+      state.voeding.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), text: text || 'Gewichtsmeting', gewicht });
       saveState();
       renderApp();
     };
-    window.delVoeding = function(id) {
-      state.voeding = state.voeding.filter(v => v.id !== id);
-      saveState();
-      renderApp();
-    };
+    window.delVoeding = function(id) { state.voeding = state.voeding.filter(v => v.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 4: VERVOER --- */
     function renderVervoerModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1478,7 +1447,6 @@
     };
     window.delVervoer = function(id) { state.vervoer = state.vervoer.filter(r => r.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 5: DIALYSE BLOEDDRUK --- */
     function renderDialyseModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1525,7 +1493,6 @@
     };
     window.delDialyse = function(id) { state.dialyse = state.dialyse.filter(m => m.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 6: MEDICATIEINNAME LIJST --- */
     function renderMedicatieModule(container) {
       const today = todayISO();
       container.innerHTML = `
@@ -1577,9 +1544,16 @@
     };
     window.delMed = function(id) { state.medicatie = state.medicatie.filter(m => m.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 7: DIGITAAL ARCHIEF --- */
     function renderArchiefModule(container) {
       container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">image</span> Losse PNG App-Iconen Downloaden</div>
+          <p style="margin-bottom:14px;color:var(--g-text-sub);">Download de losse PNG-bestanden en upload ze naast <code>index.html</code> en <code>manifest.json</code> naar je GitHub-map:</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="downloadPngIcon(192, 'icon-192.png')">Download icon-192.png</button>
+            <button class="btn-primary" onclick="downloadPngIcon(512, 'icon-512.png')">Download icon-512.png</button>
+          </div>
+        </div>
         <div class="module-card">
           <div class="module-title"><span class="material-symbols-outlined">folder_open</span> Digitaal Archief & Back-up</div>
           <div class="form-group">
@@ -1626,7 +1600,6 @@
       a.click();
     };
 
-    /* --- MODULE 8: GELUID OPNEMEN --- */
     let mediaRecorder = null;
     let audioChunks = [];
     let savedRecordings = [];
@@ -1686,10 +1659,8 @@
       }
     };
 
-    // Start applicatie
     renderSidebarCategories();
     renderApp();
   </script>
 </body>
 </html>
- 
