@@ -403,14 +403,71 @@
     .module-title {
       font-size: 20px;
       font-weight: 500;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--g-text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 14px 0 8px 0;
+    }
+
+    .drink-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .drink-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 24px;
+      border: 2px solid var(--g-border);
+      background: var(--g-surface);
+      overflow: hidden;
+      transition: all 0.15s;
+    }
+    .drink-chip-wrap.selected {
+      background: var(--g-blue);
+      border-color: var(--g-blue);
+    }
+    .drink-chip-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 14px 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--g-text);
+      cursor: pointer;
+    }
+    .drink-chip-wrap.selected .drink-chip-btn {
+      color: #ffffff;
+    }
+    .drink-chip-del {
+      border: none;
+      background: transparent;
+      padding: 10px 10px 10px 4px;
+      color: var(--g-text-sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      font-size: 18px;
+    }
+    .drink-chip-wrap.selected .drink-chip-del {
+      color: #e8f0fe;
+    }
+    .drink-chip-del:hover {
+      color: var(--g-red);
+    }
+
     .pos-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -418,14 +475,15 @@
       background: var(--g-blue-light);
       border: 2px solid var(--g-blue);
       border-radius: 12px;
-      padding: 16px 12px;
+      padding: 16px 10px;
       text-align: center;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 18px;
       color: var(--g-blue-dark);
       cursor: pointer;
+      user-select: none;
     }
-    .pos-tile:active { transform: scale(0.96); }
+    .pos-tile:active { transform: scale(0.96); background: #d2e3fc; }
 
     .progress-bar-bg { height: 24px; background: #e8eaed; border-radius: 12px; overflow: hidden; margin: 12px 0; }
     .progress-bar-fill { height: 100%; background: var(--g-green); transition: width 0.3s, background 0.3s; }
@@ -729,11 +787,15 @@
       { id: 'cat_geluid', name: 'Geluid opnemen', color: '#e37400', visible: true, locked: false }
     ];
 
+    const defaultDrinks = ['Koffie', 'Thee', 'Water', 'Ranja', 'Frisdrank', 'Toetje', 'Waterijsje'];
+
     let state = {
       settings: JSON.parse(localStorage.getItem('lw_settings')) || {
         scriptUrl: '',
         vochtLimiet: 1000
       },
+      drinks: JSON.parse(localStorage.getItem('lw_drinks')) || defaultDrinks,
+      selectedDrink: localStorage.getItem('lw_selected_drink') || 'Koffie',
       categories: JSON.parse(localStorage.getItem('lw_categories')) || defaultCategories,
       events: JSON.parse(localStorage.getItem('lw_events')) || [],
       vocht: JSON.parse(localStorage.getItem('lw_vocht')) || [],
@@ -760,6 +822,8 @@
 
     function saveLocal() {
       localStorage.setItem('lw_settings', JSON.stringify(state.settings));
+      localStorage.setItem('lw_drinks', JSON.stringify(state.drinks));
+      localStorage.setItem('lw_selected_drink', state.selectedDrink);
       localStorage.setItem('lw_categories', JSON.stringify(state.categories));
       localStorage.setItem('lw_events', JSON.stringify(state.events));
       localStorage.setItem('lw_vocht', JSON.stringify(state.vocht));
@@ -784,13 +848,18 @@
       }
       setSyncStatus('busy', 'Opslaan...');
       try {
+        const settingsToSave = {
+          ...state.settings,
+          drinksJson: JSON.stringify(state.drinks),
+          selectedDrink: state.selectedDrink
+        };
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'syncAll',
             data: {
-              settings: state.settings,
+              settings: settingsToSave,
               categories: state.categories,
               events: state.events,
               vocht: state.vocht,
@@ -828,6 +897,17 @@
           const d = json.data;
           if (d.settings && Object.keys(d.settings).length > 0) {
             state.settings = { ...state.settings, ...d.settings, scriptUrl: url };
+            if (d.settings.drinksJson) {
+              try {
+                const parsedDrinks = JSON.parse(d.settings.drinksJson);
+                if (Array.isArray(parsedDrinks) && parsedDrinks.length > 0) {
+                  state.drinks = parsedDrinks;
+                }
+              } catch (e) {}
+            }
+            if (d.settings.selectedDrink) {
+              state.selectedDrink = d.settings.selectedDrink;
+            }
           }
           if (d.categories && d.categories.length > 0) state.categories = d.categories;
           if (d.events) state.events = d.events;
@@ -1233,6 +1313,7 @@
 
     window.switchAgendaView = function(sub) { state.currentSub = sub; renderApp(); };
 
+    /* --- MODULE 2: VOCHT (SNELKEUZE DRANKJES ZONDER ML + SNELKEUZE HOEVEELHEDEN) --- */
     function renderVochtModule(container) {
       const today = todayISO();
       const limiet = Number(state.settings.vochtLimiet) || 1000;
@@ -1241,15 +1322,10 @@
       const pct = Math.min(100, Math.round((totalMl / limiet) * 100));
       const barColor = totalMl > limiet ? 'var(--g-red)' : (totalMl >= (limiet * 0.8) ? 'var(--g-amber)' : 'var(--g-green)');
 
-      const presets = [
-        { naam: 'Koffie', ml: 125 },
-        { naam: 'Thee', ml: 150 },
-        { naam: 'Water', ml: 200 },
-        { naam: 'Ranja', ml: 200 },
-        { naam: 'Frisdrank', ml: 250 },
-        { naam: 'Toetje', ml: 150 },
-        { naam: 'Waterijsje', ml: 50 }
-      ];
+      const mlPresets = [30, 50, 75, 100, 150, 200, 250];
+      if (!state.selectedDrink && state.drinks.length > 0) {
+        state.selectedDrink = state.drinks[0];
+      }
 
       container.innerHTML = `
         <div class="module-card">
@@ -1257,19 +1333,46 @@
           <div class="progress-bar-bg">
             <div class="progress-bar-fill" style="width:${pct}%;background:${barColor};"></div>
           </div>
-          <div class="pos-grid">
-            ${presets.map(p => `<div class="pos-tile" onclick="addVocht('${p.naam}', ${p.ml})">${p.naam}<br><span style="font-size:13px;font-weight:400;">+${p.ml} ml</span></div>`).join('')}
+
+          <div class="section-label">1. Snelkeuze Drankje (zonder hoeveelheid)</div>
+          <div class="drink-chips">
+            ${state.drinks.map(drink => {
+              const isSel = state.selectedDrink === drink;
+              const safeAttr = drink.replace(/'/g, "\\'");
+              return `
+                <div class="drink-chip-wrap ${isSel ? 'selected' : ''}">
+                  <button type="button" class="drink-chip-btn" onclick="selectDrink('${safeAttr}')">${drink}</button>
+                  <button type="button" class="drink-chip-del" title="Verwijder drankje" onclick="deleteDrink('${safeAttr}')">✕</button>
+                </div>
+              `;
+            }).join('')}
           </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <input type="text" id="newDrinkInput" class="form-control" placeholder="Nieuw drankje maken (bijv. Melk, Bouillon)...">
+            <button type="button" class="btn-today" onclick="addDrink()">+ Drankje</button>
+          </div>
+
+          <div class="form-group">
+            <label>Gekozen drankje (of pas direct aan)</label>
+            <input type="text" id="activeDrinkName" class="form-control" value="${state.selectedDrink || ''}">
+          </div>
+
+          <div class="section-label">2. Snelkeuze Hoeveelheid (ml) — tik om direct op te slaan</div>
+          <div class="pos-grid">
+            ${mlPresets.map(ml => `<div class="pos-tile" onclick="quickLogMl(${ml})">${ml} ml</div>`).join('')}
+          </div>
+
           <div style="display:flex;gap:8px;">
-            <input type="text" id="customVochtNaam" class="form-control" placeholder="Drankje">
-            <input type="number" id="customVochtMl" class="form-control" placeholder="ml" style="width:110px;">
-            <button class="btn-primary" onclick="addCustomVocht()">Toevoegen</button>
+            <input type="number" id="customVochtMl" class="form-control" placeholder="Eigen aantal ml" style="max-width:180px;">
+            <button type="button" class="btn-primary" onclick="addCustomVocht()">Toevoegen</button>
           </div>
         </div>
+
         <div class="module-card">
           <h3>Invoer Vandaag</h3>
           <table class="data-table">
-            <thead><tr><th>Tijd</th><th>Soort</th><th>Hoeveelheid</th><th>Actie</th></tr></thead>
+            <thead><tr><th>Tijd</th><th>Drankje</th><th>Hoeveelheid</th><th>Actie</th></tr></thead>
             <tbody>
               ${todayItems.slice().reverse().map(item => `
                 <tr>
@@ -1285,20 +1388,59 @@
       `;
     }
 
-    window.addVocht = function(naam, ml) {
+    window.selectDrink = function(drink) {
+      state.selectedDrink = drink;
+      saveState();
+      renderApp();
+    };
+
+    window.addDrink = function() {
+      const inp = document.getElementById('newDrinkInput');
+      const name = inp.value.trim();
+      if (!name) return alert('Vul een dranknaam in.');
+      if (!state.drinks.includes(name)) {
+        state.drinks.push(name);
+      }
+      state.selectedDrink = name;
+      saveState();
+      renderApp();
+    };
+
+    window.deleteDrink = function(drink) {
+      if (!confirm(`Drankje "${drink}" uit de snelkeuze verwijderen?`)) return;
+      state.drinks = state.drinks.filter(d => d !== drink);
+      if (state.selectedDrink === drink) {
+        state.selectedDrink = state.drinks[0] || '';
+      }
+      saveState();
+      renderApp();
+    };
+
+    window.quickLogMl = function(ml) {
+      const inputEl = document.getElementById('activeDrinkName');
+      const naam = (inputEl ? inputEl.value.trim() : '') || state.selectedDrink || 'Drankje';
+      state.selectedDrink = naam;
       const now = new Date();
       state.vocht.push({ id: Date.now(), date: todayISO(), time: now.toTimeString().slice(0, 5), naam, ml });
       saveState();
       renderApp();
     };
+
     window.addCustomVocht = function() {
-      const naam = document.getElementById('customVochtNaam').value.trim() || 'Overig';
+      const inputEl = document.getElementById('activeDrinkName');
+      const naam = (inputEl ? inputEl.value.trim() : '') || state.selectedDrink || 'Drankje';
       const ml = parseInt(document.getElementById('customVochtMl').value, 10);
-      if (!ml) return alert('Vul milliliters in.');
-      addVocht(naam, ml);
+      if (!ml || ml <= 0) return alert('Vul een geldige hoeveelheid in ml in.');
+      state.selectedDrink = naam;
+      const now = new Date();
+      state.vocht.push({ id: Date.now(), date: todayISO(), time: now.toTimeString().slice(0, 5), naam, ml });
+      saveState();
+      renderApp();
     };
+
     window.delVocht = function(id) { state.vocht = state.vocht.filter(v => v.id !== id); saveState(); renderApp(); };
 
+    /* --- MODULE 3: VOEDING --- */
     function renderVoedingModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1341,6 +1483,7 @@
     };
     window.delVoeding = function(id) { state.voeding = state.voeding.filter(v => v.id !== id); saveState(); renderApp(); };
 
+    /* --- MODULE 4: VERVOER --- */
     function renderVervoerModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1389,6 +1532,7 @@
     };
     window.delVervoer = function(id) { state.vervoer = state.vervoer.filter(r => r.id !== id); saveState(); renderApp(); };
 
+    /* --- MODULE 5: DIALYSE BLOEDDRUK --- */
     function renderDialyseModule(container) {
       container.innerHTML = `
         <div class="module-card">
@@ -1435,6 +1579,7 @@
     };
     window.delDialyse = function(id) { state.dialyse = state.dialyse.filter(m => m.id !== id); saveState(); renderApp(); };
 
+    /* --- MODULE 6: MEDICATIEINNAME LIJST --- */
     function renderMedicatieModule(container) {
       const today = todayISO();
       container.innerHTML = `
@@ -1553,7 +1698,7 @@
     };
     window.delArchief = function(id) { state.archief = state.archief.filter(a => a.id !== id); saveState(); renderApp(); };
 
-    /* --- MODULE 8: GELUID OPNEMEN & OPSLAAN IN GOOGLE DRIVE / SHEET --- */
+    /* --- MODULE 8: GELUID OPNEMEN --- */
     let mediaRecorder = null;
     let audioChunks = [];
 
@@ -1655,7 +1800,7 @@
 
     window.delGeluid = function(id) { state.geluid = state.geluid.filter(g => g.id !== id); saveState(); renderApp(); };
 
-    // Start applicatie en synchroniseer indien Sheet-link ingesteld is
+    // Start applicatie
     renderSidebarCategories();
     renderApp();
     if (state.settings.scriptUrl) {
