@@ -348,7 +348,7 @@
       min-height: 105px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       cursor: pointer;
     }
     .day-cell:hover { background: #f8f9fa; }
@@ -366,39 +366,53 @@
     }
     .day-cell.today .day-num { background: var(--g-blue); color: white; font-weight: 700; }
 
-    /* Mini progressiebalk in de dagcel */
-    .day-vocht-bar-wrap {
-      width: 100%;
-      height: 8px;
-      background: #e8eaed;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 2px;
-    }
-    .day-vocht-bar-fill {
-      height: 100%;
-      transition: width 0.2s;
-    }
-    .day-vocht-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--g-text-sub);
-      text-align: center;
-      line-height: 1.1;
-    }
-
     .event-pill {
       font-size: 12px;
-      padding: 3px 6px;
-      border-radius: 4px;
+      padding: 4px 6px;
+      border-radius: 5px;
       color: white;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .event-pill.all-day { font-weight: 700; }
+    .event-pill-title {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-weight: 500;
-      cursor: pointer;
     }
-    .event-pill.all-day { font-weight: 700; }
+
+    /* Progressbar direct in de Vocht-balk */
+    .pill-vocht-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 4px;
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pill-vocht-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .pill-vocht-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .pill-vocht-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
 
     .agenda-list {
       background: var(--g-surface);
@@ -745,7 +759,7 @@
     </div>
   </div>
 
-  <!-- Modal: Vochtinname Invullen voor Specifieke Agenda-dag (met Progressiebalk) -->
+  <!-- Modal: Vochtinname Invullen voor Specifieke Agenda-dag -->
   <div class="modal-overlay" id="vochtDayModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1025,28 +1039,35 @@
       const items = state.vocht.filter(v => v.date === dateStr);
       const totalMl = items.reduce((sum, item) => sum + Number(item.ml), 0);
       const pct = Math.min(100, Math.round((totalMl / limiet) * 100));
-      const color = totalMl > limiet ? 'var(--g-red)' : (totalMl >= (limiet * 0.8) ? 'var(--g-amber)' : 'var(--g-green)');
-      return { items, totalMl, limiet, pct, color };
+      const color = totalMl > limiet ? '#ff5252' : (totalMl >= (limiet * 0.8) ? '#ffab00' : '#00e676');
+      const barHex = totalMl > limiet ? 'var(--g-red)' : (totalMl >= (limiet * 0.8) ? 'var(--g-amber)' : 'var(--g-green)');
+      return { items, totalMl, limiet, pct, color, barHex };
     }
 
-    function buildVochtProgressHtml(dateStr, compact = false) {
+    function buildInlinePillProgressHtml(dateStr) {
       const st = getVochtStatsForDate(dateStr);
-      if (compact) {
-        if (st.totalMl === 0) return '';
-        return `
-          <div class="day-vocht-label">${st.totalMl}/${st.limiet}ml</div>
-          <div class="day-vocht-bar-wrap">
-            <div class="day-vocht-bar-fill" style="width:${st.pct}%;background:${st.color};"></div>
+      return `
+        <div class="pill-vocht-box">
+          <div class="pill-vocht-text">
+            <span>${st.totalMl}/${st.limiet} ml</span>
+            <span>${st.pct}%</span>
           </div>
-        `;
-      }
+          <div class="pill-vocht-track">
+            <div class="pill-vocht-fill" style="width:${st.pct}%;background:${st.color};"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildVochtProgressHtml(dateStr) {
+      const st = getVochtStatsForDate(dateStr);
       return `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;">
           <span>Vocht ${dateStr}:</span>
           <span>${st.totalMl} / ${st.limiet} ml (${st.pct}%)</span>
         </div>
         <div class="progress-bar-bg">
-          <div class="progress-bar-fill" style="width:${st.pct}%;background:${st.color};"></div>
+          <div class="progress-bar-fill" style="width:${st.pct}%;background:${st.barHex};"></div>
         </div>
       `;
     }
@@ -1202,7 +1223,7 @@
       if (!state.selectedDrink && state.drinks.length > 0) state.selectedDrink = state.drinks[0];
 
       document.getElementById('vochtDayModalContent').innerHTML = `
-        ${buildVochtProgressHtml(dateStr, false)}
+        ${buildVochtProgressHtml(dateStr)}
 
         <div class="section-label">Drankje kiezen</div>
         <div class="drink-chips">
@@ -1458,16 +1479,19 @@
           const isOther = cellDate.getMonth() !== month;
           const isToday = cStr === todayStr;
           const dayEvents = getEventsForDate(cellDate);
-          const hasVochtEvent = dayEvents.some(ev => isVochtEvent(ev));
 
           html += `
             <div class="day-cell ${isOther ? 'other-month' : ''} ${isToday ? 'today' : ''}" data-date="${cStr}">
               <div class="day-num">${cellDate.getDate()}</div>
-              ${hasVochtEvent ? buildVochtProgressHtml(cStr, true) : ''}
               ${dayEvents.map(ev => {
                 const cat = state.categories.find(c => c.id === ev.categoryId) || { color: '#1a73e8' };
                 const timePrefix = ev.allDay ? '' : `${ev.startTime} `;
-                return `<div class="event-pill ${ev.allDay ? 'all-day' : ''}" style="background:${cat.color};" data-evid="${ev.id}" data-celldate="${cStr}">${timePrefix}${ev.title}</div>`;
+                const vochtBar = isVochtEvent(ev) ? buildInlinePillProgressHtml(cStr) : '';
+                return `
+                  <div class="event-pill ${ev.allDay ? 'all-day' : ''}" style="background:${cat.color};" data-evid="${ev.id}" data-celldate="${cStr}">
+                    <div class="event-pill-title">${timePrefix}${ev.title}</div>
+                    ${vochtBar}
+                  </div>`;
               }).join('')}
             </div>
           `;
@@ -1484,18 +1508,18 @@
           if (evs.length > 0) {
             count++;
             const label = d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
-            const hasVochtEvent = evs.some(ev => isVochtEvent(ev));
             html += `
               <div class="agenda-day-row">
                 <div class="agenda-date-col">${label}</div>
                 <div class="agenda-events-col">
-                  ${hasVochtEvent ? buildVochtProgressHtml(dStr, false) : ''}
                   ${evs.map(ev => {
                     const cat = state.categories.find(c => c.id === ev.categoryId) || { color: '#1a73e8', name: '' };
                     const timeStr = ev.allDay ? 'Hele dag' : `${ev.startTime} - ${ev.endTime}`;
+                    const vochtBar = isVochtEvent(ev) ? buildInlinePillProgressHtml(dStr) : '';
                     return `
                       <div class="event-pill" style="background:${cat.color};padding:8px 12px;font-size:14px;" data-evid="${ev.id}" data-celldate="${dStr}">
-                        <strong>${timeStr}</strong> | ${ev.title} <span style="opacity:0.85;">(${cat.name})</span>
+                        <div class="event-pill-title"><strong>${timeStr}</strong> | ${ev.title} <span style="opacity:0.85;">(${cat.name})</span></div>
+                        ${vochtBar}
                       </div>`;
                   }).join('')}
                 </div>
@@ -1520,7 +1544,7 @@
 
       container.querySelectorAll('.day-cell').forEach(cell => {
         cell.addEventListener('click', (e) => {
-          if (e.target.classList.contains('event-pill')) return;
+          if (e.target.closest('.event-pill')) return;
           openEventModal(cell.getAttribute('data-date'));
         });
       });
@@ -1547,7 +1571,7 @@
         <div class="module-card">
           <div class="module-title"><span class="material-symbols-outlined">water_drop</span> Vochtbalans Vandaag: ${st.totalMl} / ${st.limiet} ml</div>
           <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width:${st.pct}%;background:${st.color};"></div>
+            <div class="progress-bar-fill" style="width:${st.pct}%;background:${st.barHex};"></div>
           </div>
 
           <div class="section-label">1. Snelkeuze Drankje (zonder hoeveelheid)</div>
