@@ -62,15 +62,15 @@
       border-bottom: 1px solid var(--g-border);
       display: flex;
       align-items: center;
-      padding: 0 12px;
-      gap: 10px;
+      padding: 0 10px;
+      gap: 8px;
       z-index: 30;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -80,14 +80,24 @@
       justify-content: center;
       cursor: pointer;
       transition: background 0.2s;
+      flex-shrink: 0;
     }
     .icon-btn:hover, .icon-btn:active { background: #f1f3f4; }
+    .icon-btn.active-fs { background: var(--g-blue-light); color: var(--g-blue); }
+
+    @keyframes spinAnim {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spinning .material-symbols-outlined {
+      animation: spinAnim 0.7s linear infinite;
+    }
 
     .app-brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 500;
       color: var(--g-text);
       overflow: hidden;
@@ -111,11 +121,11 @@
       margin-left: auto;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .sync-badge {
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 16px;
       font-size: 12px;
       font-weight: 500;
@@ -125,7 +135,7 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
     .sync-badge.ok { background: #e6f4ea; color: var(--g-green); border-color: #ceead6; }
@@ -133,7 +143,7 @@
     .sync-badge.err { background: #fce8e6; color: var(--g-red); border-color: #fad2cf; }
 
     .btn-today {
-      padding: 8px 14px;
+      padding: 8px 12px;
       border: 1px solid var(--g-border);
       background: var(--g-surface);
       border-radius: 4px;
@@ -141,6 +151,7 @@
       font-size: 14px;
       color: var(--g-text);
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-today:active { background: #f1f3f4; }
 
@@ -384,7 +395,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Progressbar direct in de Vocht-balk */
     .pill-vocht-box {
       background: rgba(0, 0, 0, 0.25);
       border-radius: 4px;
@@ -619,6 +629,12 @@
       <span id="headerTitle">Agenda</span>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" id="btnRefreshApp" title="Verversen / Ophalen uit Sheet" aria-label="Verversen">
+        <span class="material-symbols-outlined">refresh</span>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" title="Volledig beeld" aria-label="Volledig beeld">
+        <span class="material-symbols-outlined" id="fullscreenIcon">fullscreen</span>
+      </button>
       <button class="sync-badge" id="syncBadge" onclick="openSettingsTab()" title="Google Spreadsheet koppeling">
         <span id="syncDot">●</span> <span id="syncLabel">Lokaal</span>
       </button>
@@ -902,6 +918,43 @@
       viewDate: new Date(),
       activeVochtDayModalDate: null
     };
+
+    /* Refresh & Volledig Beeld */
+    const btnRefresh = document.getElementById('btnRefreshApp');
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    const fullscreenIcon = document.getElementById('fullscreenIcon');
+
+    btnRefresh.addEventListener('click', async () => {
+      btnRefresh.classList.add('spinning');
+      renderSidebarCategories();
+      renderApp();
+      if ((state.settings.scriptUrl || '').trim()) {
+        await pullFromGoogleSheet(false);
+      }
+      setTimeout(() => btnRefresh.classList.remove('spinning'), 700);
+    });
+
+    function updateFullscreenUI() {
+      const isFs = !!document.fullscreenElement;
+      btnFullscreen.classList.toggle('active-fs', isFs);
+      fullscreenIcon.textContent = isFs ? 'fullscreen_exit' : 'fullscreen';
+      btnFullscreen.title = isFs ? 'Volledig beeld afsluiten' : 'Volledig beeld';
+    }
+
+    btnFullscreen.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (e) {
+        alert('Volledig beeld wordt op dit apparaat/browser niet ondersteund of is geblokkeerd.');
+      }
+      updateFullscreenUI();
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
 
     function setSyncStatus(mode, text) {
       const badge = document.getElementById('syncBadge');
