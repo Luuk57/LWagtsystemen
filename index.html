@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a73e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>L. Wagt Systems - Persoonlijk Dashboard</title>
+
+  <!-- Dynamische SVG Favicon & App Icon -->
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
+  <link id="dynamic-manifest" rel="manifest" href="">
+
+  <!-- Google Fonts: Roboto & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+
+  <style>
+    :root {
+      --g-blue: #1a73e8;
+      --g-blue-light: #e8f0fe;
+      --g-blue-dark: #1557b0;
+      --g-red: #d93025;
+      --g-green: #1e8e3e;
+      --g-amber: #f9ab00;
+      --g-bg: #f8f9fa;
+      --g-surface: #ffffff;
+      --g-border: #dadce0;
+      --g-text: #202124;
+      --g-text-sub: #5f6368;
+      --sidebar-width: 280px;
+      --header-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--g-bg);
+      color: var(--g-text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header (Google stijl) */
+    header {
+      height: var(--header-height);
+      background: var(--g-surface);
+      border-bottom: 1px solid var(--g-border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--g-text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .icon-btn:hover, .icon-btn:active {
+      background: #f1f3f4;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--g-text);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: var(--g-blue);
+      color: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-today {
+      padding: 8px 16px;
+      border: 1px solid var(--g-border);
+      background: var(--g-surface);
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--g-text);
+      cursor: pointer;
+    }
+    .btn-today:active { background: #f1f3f4; }
+
+    /* Layout Container */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Uitschuifbaar Zijmenu (Drawer) */
+    aside.sidebar {
+      width: var(--sidebar-width);
+      background: var(--g-surface);
+      border-right: 1px solid var(--g-border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    /* Desktop/Tablet gedraging */
+    @media (min-width: 900px) {
+      aside.sidebar.closed {
+        margin-left: calc(var(--sidebar-width) * -1);
+      }
+      .sidebar-backdrop { display: none !important; }
+    }
+
+    /* Mobiel gedraging */
+    @media (max-width: 899px) {
+      aside.sidebar {
+        position: fixed;
+        top: var(--header-height);
+        bottom: 0;
+        left: 0;
+        box-shadow: 4px 0 16px rgba(0,0,0,0.15);
+      }
+      aside.sidebar.closed {
+        transform: translateX(-100%);
+      }
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: var(--header-height) 0 0 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 20;
+      display: none;
+    }
+    .sidebar-backdrop.visible { display: block; }
+
+    /* Google "Maken" knop in zijmenu */
+    .fab-create-wrapper {
+      padding: 16px;
+    }
+    .btn-create-google {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+      border-radius: 28px;
+      padding: 12px 24px 12px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--g-text);
+      cursor: pointer;
+      transition: box-shadow 0.2s, background 0.2s;
+    }
+    .btn-create-google:hover {
+      box-shadow: 0 4px 8px 3px rgba(60,64,67,0.15);
+      background: #f6fafe;
+    }
+
+    /* Menu Items & Submenu's */
+    .nav-group {
+      padding: 4px 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 0 24px 24px 0;
+      margin-left: -8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--g-text);
+      user-select: none;
+    }
+    .nav-item:hover { background: #f1f3f4; }
+    .nav-item.active {
+      background: var(--g-blue-light);
+      color: var(--g-blue);
+    }
+    .nav-item .arrow {
+      margin-left: auto;
+      transition: transform 0.2s;
+      font-size: 20px;
+    }
+    .nav-item.expanded .arrow {
+      transform: rotate(180deg);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      padding-left: 28px;
+      margin-bottom: 4px;
+    }
+    .submenu.open { display: flex; }
+    .submenu-item {
+      padding: 10px 16px;
+      font-size: 14px;
+      color: var(--g-text-sub);
+      border-radius: 0 20px 20px 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .submenu-item:hover { background: #f1f3f4; color: var(--g-text); }
+    .submenu-item.active { color: var(--g-blue); font-weight: 500; background: #f1f6fe; }
+
+    .divider {
+      height: 1px;
+      background: var(--g-border);
+      margin: 8px 0;
+    }
+
+    /* Categorieën sectie in zijmenu */
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--g-text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .cat-list {
+      padding: 0 12px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .cat-row:hover { background: #f1f3f4; }
+    .cat-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .cat-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--g-blue);
+      cursor: pointer;
+    }
+    .cat-del-btn {
+      background: none;
+      border: none;
+      color: var(--g-text-sub);
+      cursor: pointer;
+      padding: 2px;
+      border-radius: 4px;
+      display: flex;
+    }
+    .cat-del-btn:hover { color: var(--g-red); background: #fce8e6; }
+
+    /* Main Content Area */
+    main.content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Agenda Stijlen (Google Calendar look) */
+    .cal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: var(--g-surface);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--g-border);
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cal-title {
+      font-size: 20px;
+      font-weight: 500;
+      min-width: 180px;
+      text-transform: capitalize;
+    }
+    .view-switcher {
+      display: flex;
+      border: 1px solid var(--g-border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .view-btn {
+      padding: 8px 14px;
+      border: none;
+      background: var(--g-surface);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--g-text-sub);
+    }
+    .view-btn.active {
+      background: var(--g-blue-light);
+      color: var(--g-blue);
+    }
+
+    /* Maandraster */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: 8px;
+      overflow: hidden;
+      flex: 1;
+      min-height: 500px;
+    }
+    .weekday-header {
+      text-align: center;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--g-text-sub);
+      border-bottom: 1px solid var(--g-border);
+      border-right: 1px solid var(--g-border);
+      background: #f8f9fa;
+    }
+    .day-cell {
+      border-right: 1px solid var(--g-border);
+      border-bottom: 1px solid var(--g-border);
+      padding: 6px;
+      min-height: 95px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .day-cell:hover { background: #f8f9fa; }
+    .day-cell.other-month { background: #fafafa; color: #9aa0a6; }
+    .day-num {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 50%;
+      align-self: center;
+    }
+    .day-cell.today .day-num {
+      background: var(--g-blue);
+      color: white;
+      font-weight: 700;
+    }
+
+    .event-pill {
+      font-size: 12px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      color: white;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .event-pill.all-day {
+      font-weight: 700;
+    }
+
+    /* Planning / Lijst weergave */
+    .agenda-list {
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .agenda-day-row {
+      display: flex;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f3f4;
+    }
+    .agenda-date-col {
+      width: 90px;
+      flex-shrink: 0;
+      font-weight: 500;
+      color: var(--g-text-sub);
+    }
+    .agenda-events-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Module Kaarten & POS Tegels */
+    .module-card {
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .module-title {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .pos-tile {
+      background: var(--g-blue-light);
+      border: 2px solid var(--g-blue);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--g-blue-dark);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .pos-tile:active { transform: scale(0.96); }
+
+    .progress-bar-bg {
+      height: 24px;
+      background: #e8eaed;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--g-green);
+      transition: width 0.3s, background 0.3s;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--g-surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h3 { font-size: 18px; font-weight: 500; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--g-text-sub);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--g-border);
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--g-blue);
+      box-shadow: 0 0 0 2px var(--g-blue-light);
+    }
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 8px 0;
+    }
+    .btn-primary {
+      background: var(--g-blue);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--g-blue-dark); }
+    .btn-danger {
+      background: var(--g-red);
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    table.data-table th, table.data-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--g-border);
+      text-align: left;
+      font-size: 14px;
+    }
+    table.data-table th { background: #f8f9fa; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <button class="icon-btn" id="menuToggle" aria-label="Menu openen/sluiten">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <div class="app-brand">
+      <div class="brand-logo">LW</div>
+      <span id="headerTitle">Agenda</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-today" id="btnToday">Vandaag</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Uitschuifbaar Zijmenu met Submenu's -->
+    <aside class="sidebar" id="sidebar">
+      <div class="fab-create-wrapper">
+        <button class="btn-create-google" id="btnOpenEventModal">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2z"/>
+          </svg>
+          <span>Afspraak maken</span>
+        </button>
+      </div>
+
+      <nav class="nav-group">
+        <!-- Hoofdmodule: Agenda met Submenu -->
+        <div class="nav-item active expanded" data-toggle="sub-agenda">
+          <span class="material-symbols-outlined">calendar_month</span>
+          <span>Agenda</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu open" id="sub-agenda">
+          <div class="submenu-item active" data-module="agenda" data-sub="month">Maandoverzicht</div>
+          <div class="submenu-item" data-module="agenda" data-sub="list">Planning & Herhalingen</div>
+        </div>
+
+        <!-- Vocht met Submenu -->
+        <div class="nav-item" data-toggle="sub-vocht">
+          <span class="material-symbols-outlined">water_drop</span>
+          <span>Vocht</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu" id="sub-vocht">
+          <div class="submenu-item" data-module="vocht" data-sub="invoer">Snelle Invoer (POS)</div>
+          <div class="submenu-item" data-module="vocht" data-sub="log">Daglogboek (1000ml)</div>
+        </div>
+
+        <!-- Voeding met Submenu -->
+        <div class="nav-item" data-toggle="sub-voeding">
+          <span class="material-symbols-outlined">restaurant</span>
+          <span>Voeding</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu" id="sub-voeding">
+          <div class="submenu-item" data-module="voeding" data-sub="maaltijd">Maaltijd & Gewicht</div>
+          <div class="submenu-item" data-module="voeding" data-sub="overzicht">Overzicht</div>
+        </div>
+
+        <!-- Vervoer met Submenu -->
+        <div class="nav-item" data-toggle="sub-vervoer">
+          <span class="material-symbols-outlined">directions_car</span>
+          <span>Vervoer</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu" id="sub-vervoer">
+          <div class="submenu-item" data-module="vervoer" data-sub="rit">Rit Registreren</div>
+          <div class="submenu-item" data-module="vervoer" data-sub="rittenlijst">Rittenoverzicht</div>
+        </div>
+
+        <!-- Dialyse Bloeddruk met Submenu -->
+        <div class="nav-item" data-toggle="sub-dialyse">
+          <span class="material-symbols-outlined">monitor_heart</span>
+          <span>Dialyse Bloeddruk</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu" id="sub-dialyse">
+          <div class="submenu-item" data-module="dialyse" data-sub="meting">Nieuwe Meting</div>
+          <div class="submenu-item" data-module="dialyse" data-sub="historie">Meetwaarden</div>
+        </div>
+
+        <!-- Medicatieinname lijst -->
+        <div class="nav-item" data-toggle="sub-medicatie">
+          <span class="material-symbols-outlined">medication</span>
+          <span>Medicatieinname lijst</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu" id="sub-medicatie">
+          <div class="submenu-item" data-module="medicatie" data-sub="lijst">Vandaag Innemen</div>
+          <div class="submenu-item" data-module="medicatie" data-sub="beheer">Medicijnen Beheren</div>
+        </div>
+
+        <!-- Digitaal Archief -->
+        <div class="nav-item" data-toggle="sub-archief">
+          <span class="material-symbols-outlined">folder_open</span>
+          <span>Digitaal Archief</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu" id="sub-archief">
+          <div class="submenu-item" data-module="archief" data-sub="notities">Documenten & Notities</div>
+          <div class="submenu-item" data-module="archief" data-sub="backup">Backup / Export JSON</div>
+        </div>
+
+        <!-- Geluid opnemen -->
+        <div class="nav-item" data-toggle="sub-geluid">
+          <span class="material-symbols-outlined">mic</span>
+          <span>Geluid opnemen</span>
+          <span class="material-symbols-outlined arrow">expand_more</span>
+        </div>
+        <div class="submenu" id="sub-geluid">
+          <div class="submenu-item" data-module="geluid" data-sub="recorder">Spraakmemo Opnemen</div>
+          <div class="submenu-item" data-module="geluid" data-sub="opnames">Opgeslagen Opnames</div>
+        </div>
+      </nav>
+
+      <div class="divider"></div>
+
+      <!-- Agenda Categorieën -->
+      <div class="cat-header">
+        <span>Mijn Categorieën</span>
+        <button class="icon-btn" style="width:32px;height:32px;" id="btnOpenCatModal" title="Nieuwe categorie">
+          <span class="material-symbols-outlined" style="font-size:20px;">add</span>
+        </button>
+      </div>
+      <div class="cat-list" id="sidebarCategories"></div>
+    </aside>
+
+    <!-- Hoofdscherm -->
+    <main class="content" id="mainContent"></main>
+  </div>
+
+  <!-- Modal: Afspraak Maken / Bewerken -->
+  <div class="modal-overlay" id="eventModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="eventModalTitle">Nieuwe afspraak</h3>
+        <button class="icon-btn" style="width:36px;height:36px;" onclick="closeModal('eventModal')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <input type="hidden" id="evId">
+      <div class="form-group">
+        <label>Titel</label>
+        <input type="text" id="evTitle" class="form-control" placeholder="Titel toevoegen">
+      </div>
+      <div class="form-group">
+        <label>Datum (Start)</label>
+        <input type="date" id="evDate" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="checkbox-inline">
+          <input type="checkbox" id="evAllDay" style="width:18px;height:18px;">
+          <span>Hele dag</span>
+        </label>
+      </div>
+      <div class="form-group" id="timeInputGroup" style="display:flex;gap:10px;">
+        <div style="flex:1;">
+          <label>Begintijd</label>
+          <input type="time" id="evStartTime" class="form-control" value="09:00">
+        </div>
+        <div style="flex:1;">
+          <label>Eindtijd</label>
+          <input type="time" id="evEndTime" class="form-control" value="10:00">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Herhaling</label>
+        <select id="evRepeat" class="form-control">
+          <option value="geen">Geen</option>
+          <option value="elke_dag">Elke dag</option>
+          <option value="om_de_dag">Om de dag</option>
+          <option value="ma_wo_vrij">Ma-wo-vrij</option>
+          <option value="di_do_za">Di-do-za</option>
+          <option value="wekelijks">Wekelijks</option>
+          <option value="maandelijks">Maandelijks</option>
+          <option value="jaarlijks">Jaarlijks</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Categorie</label>
+        <select id="evCategory" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label>Notitie</label>
+        <textarea id="evNotes" class="form-control" rows="2" placeholder="Optionele toelichting"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-danger" id="btnDeleteEvent" style="margin-right:auto;display:none;">Verwijderen</button>
+        <button class="btn-today" onclick="closeModal('eventModal')">Annuleren</button>
+        <button class="btn-primary" id="btnSaveEvent">Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nieuwe Categorie -->
+  <div class="modal-overlay" id="catModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Nieuwe categorie toevoegen</h3>
+        <button class="icon-btn" style="width:36px;height:36px;" onclick="closeModal('catModal')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="form-group">
+        <label>Categorienaam</label>
+        <input type="text" id="newCatName" class="form-control" placeholder="Bijv. Ziekenhuis, Hobby...">
+      </div>
+      <div class="form-group">
+        <label>Kleur kiezen</label>
+        <input type="color" id="newCatColor" class="form-control" value="#1a73e8" style="height:48px;padding:4px;">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-today" onclick="closeModal('catModal')">Annuleren</button>
+        <button class="btn-primary" id="btnSaveCategory">Toevoegen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       1. INGEBOUWDE SVG ICONEN & PWA MANIFEST GENERATOR
+       ========================================================== */
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#1a73e8"/>
+        <rect x="64" y="96" width="384" height="352" rx="36" fill="#ffffff"/>
+        <path d="M64 132c0-19.9 16.1-36 36-36h312c19.9 0 36 16.1 36 36v52H64v-52z" fill="#1557b0"/>
+        <text x="256" y="345" font-family="Arial, sans-serif" font-weight="bold" font-size="155" fill="#1a73e8" text-anchor="middle">LW</text>
+      </svg>`;
+
+      const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      document.getElementById('dynamic-favicon').href = svgDataUrl;
+      document.getElementById('dynamic-apple-icon').href = svgDataUrl;
+
+      const manifest = {
+        name: "L. Wagt Systems",
+        short_name: "L.Wagt",
+        start_url: "./index.html",
+        display: "standalone",
+        background_color: "#f8f9fa",
+        theme_color: "#1a73e8",
+        orientation: "any",
+        icons: [
+          { src: svgDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: svgDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('dynamic-manifest').href = URL.createObjectURL(manifestBlob);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW info:', err));
+      }
+    })();
+
+    /* ==========================================================
+       2. DATA OPSLAG & STANDAARD CATEGORIEËN
+       ========================================================== */
+    const defaultCategories = [
+      { id: 'cat_agenda', name: 'Agenda / Algemeen', color: '#1a73e8', visible: true, locked: true },
+      { id: 'cat_vocht', name: 'Vocht', color: '#0288d1', visible: true, locked: false },
+      { id: 'cat_voeding', name: 'Voeding', color: '#1e8e3e', visible: true, locked: false },
+      { id: 'cat_vervoer', name: 'Vervoer', color: '#f9ab00', visible: true, locked: false },
+      { id: 'cat_dialyse', name: 'Dialyse Bloeddruk', color: '#d93025', visible: true, locked: false },
+      { id: 'cat_medicatie', name: 'Medicatieinname lijst', color: '#9334e6', visible: true, locked: false },
+      { id: 'cat_archief', name: 'Digitaal Archief', color: '#5f6368', visible: true, locked: false },
+      { id: 'cat_geluid', name: 'Geluid opnemen', color: '#e37400', visible: true, locked: false }
+    ];
+
+    let state = {
+      categories: JSON.parse(localStorage.getItem('lw_categories')) || defaultCategories,
+      events: JSON.parse(localStorage.getItem('lw_events')) || [],
+      vocht: JSON.parse(localStorage.getItem('lw_vocht')) || [],
+      voeding: JSON.parse(localStorage.getItem('lw_voeding')) || [],
+      vervoer: JSON.parse(localStorage.getItem('lw_vervoer')) || [],
+      dialyse: JSON.parse(localStorage.getItem('lw_dialyse')) || [],
+      medicatie: JSON.parse(localStorage.getItem('lw_medicatie')) || [
+        { id: 1, naam: 'Ochtendmedicatie', tijd: '08:00', ingenomenDatum: '' },
+        { id: 2, naam: 'Avondmedicatie', tijd: '20:00', ingenomenDatum: '' }
+      ],
+      archief: JSON.parse(localStorage.getItem('lw_archief')) || [],
+      currentModule: 'agenda',
+      currentSub: 'month',
+      viewDate: new Date()
+    };
+
+    function saveState() {
+      localStorage.setItem('lw_categories', JSON.stringify(state.categories));
+      localStorage.setItem('lw_events', JSON.stringify(state.events));
+      localStorage.setItem('lw_vocht', JSON.stringify(state.vocht));
+      localStorage.setItem('lw_voeding', JSON.stringify(state.voeding));
+      localStorage.setItem('lw_vervoer', JSON.stringify(state.vervoer));
+      localStorage.setItem('lw_dialyse', JSON.stringify(state.dialyse));
+      localStorage.setItem('lw_medicatie', JSON.stringify(state.medicatie));
+      localStorage.setItem('lw_archief', JSON.stringify(state.archief));
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    /* ==========================================================
+       3. ZIJMENU & NAVIGATIE LOGICA
+       ========================================================== */
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+
+    // Standaard dichtklappen op smalle schermen
+    if (window.innerWidth < 900) {
+      sidebar.classList.add('closed');
+    }
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      sidebar.classList.toggle('closed');
+      if (window.innerWidth < 900) {
+        backdrop.classList.toggle('visible', !sidebar.classList.contains('closed'));
+      }
+    });
+
+    backdrop.addEventListener('click', () => {
+      sidebar.classList.add('closed');
+      backdrop.classList.remove('visible');
+    });
+
+    // Submenu uitklappen
+    document.querySelectorAll('.nav-item[data-toggle]').forEach(item => {
+      item.addEventListener('click', () => {
+        const subId = item.getAttribute('data-toggle');
+        const subEl = document.getElementById(subId);
+        item.classList.toggle('expanded');
+        subEl.classList.toggle('open');
+      });
+    });
+
+    // Submenu item selecteren
+    document.querySelectorAll('.submenu-item').forEach(subItem => {
+      subItem.addEventListener('click', () => {
+        document.querySelectorAll('.submenu-item').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+        subItem.classList.add('active');
+        subItem.parentElement.previousElementSibling.classList.add('active');
+
+        state.currentModule = subItem.getAttribute('data-module');
+        state.currentSub = subItem.getAttribute('data-sub');
+
+        if (window.innerWidth < 900) {
+          sidebar.classList.add('closed');
+          backdrop.classList.remove('visible');
+        }
+        renderApp();
+      });
+    });
+
+    document.getElementById('btnToday').addEventListener('click', () => {
+      state.viewDate = new Date();
+      state.currentModule = 'agenda';
+      renderApp();
+    });
+
+    /* ==========================================================
+       4. CATEGORIEËN BEHEER
+       ========================================================== */
+    function renderSidebarCategories() {
+      const container = document.getElementById('sidebarCategories');
+      container.innerHTML = '';
+
+      state.categories.forEach(cat => {
+        const row = document.createElement('div');
+        row.className = 'cat-row';
+        row.innerHTML = `
+          <label class="cat-label">
+            <input type="checkbox" class="cat-checkbox" ${cat.visible ? 'checked' : ''} style="accent-color:${cat.color}">
+            <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${cat.color};flex-shrink:0;"></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cat.name}</span>
+          </label>
+          ${!cat.locked ? `<button class="cat-del-btn" title="Verwijderen"><span class="material-symbols-outlined" style="font-size:18px;">delete</span></button>` : ''}
+        `;
+
+        row.querySelector('input').addEventListener('change', (e) => {
+          cat.visible = e.target.checked;
+          saveState();
+          if (state.currentModule === 'agenda') renderApp();
+        });
+
+        const delBtn = row.querySelector('.cat-del-btn');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            if (confirm(`Categorie "${cat.name}" verwijderen?`)) {
+              state.categories = state.categories.filter(c => c.id !== cat.id);
+              saveState();
+              renderSidebarCategories();
+              renderApp();
+            }
+          });
+        }
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById('btnOpenCatModal').addEventListener('click', () => {
+      document.getElementById('newCatName').value = '';
+      document.getElementById('catModal').classList.add('open');
+    });
+
+    document.getElementById('btnSaveCategory').addEventListener('click', () => {
+      const name = document.getElementById('newCatName').value.trim();
+      const color = document.getElementById('newCatColor').value;
+      if (!name) return alert('Vul een naam in.');
+
+      state.categories.push({
+        id: 'cat_' + Date.now(),
+        name,
+        color,
+        visible: true,
+        locked: false
+      });
+      saveState();
+      renderSidebarCategories();
+      closeModal('catModal');
+    });
+
+    /* ==========================================================
+       5. AGENDA HERHALINGEN LOGICA & AFSPRAKEN MODAL
+       ========================================================== */
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.getElementById('evAllDay').addEventListener('change', (e) => {
+      document.getElementById('timeInputGroup').style.display = e.target.checked ? 'none' : 'flex';
+    });
+
+    function openEventModal(dateStr = todayISO(), eventObj = null) {
+      const catSelect = document.getElementById('evCategory');
+      catSelect.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      if (eventObj) {
+        document.getElementById('eventModalTitle').textContent = 'Afspraak bewerken';
+        document.getElementById('evId').value = eventObj.id;
+        document.getElementById('evTitle').value = eventObj.title;
+        document.getElementById('evDate').value = eventObj.date;
+        document.getElementById('evAllDay').checked = eventObj.allDay;
+        document.getElementById('evStartTime').value = eventObj.startTime || '09:00';
+        document.getElementById('evEndTime').value = eventObj.endTime || '10:00';
+        document.getElementById('evRepeat').value = eventObj.repeat || 'geen';
+        document.getElementById('evCategory').value = eventObj.categoryId;
+        document.getElementById('evNotes').value = eventObj.notes || '';
+        document.getElementById('timeInputGroup').style.display = eventObj.allDay ? 'none' : 'flex';
+        document.getElementById('btnDeleteEvent').style.display = 'block';
+      } else {
+        document.getElementById('eventModalTitle').textContent = 'Nieuwe afspraak';
+        document.getElementById('evId').value = '';
+        document.getElementById('evTitle').value = '';
+        document.getElementById('evDate').value = dateStr;
+        document.getElementById('evAllDay').checked = false;
+        document.getElementById('evStartTime').value = '09:00';
+        document.getElementById('evEndTime').value = '10:00';
+        document.getElementById('evRepeat').value = 'geen';
+        document.getElementById('evCategory').value = state.categories[0].id;
+        document.getElementById('evNotes').value = '';
+        document.getElementById('timeInputGroup').style.display = 'flex';
+        document.getElementById('btnDeleteEvent').style.display = 'none';
+      }
+      document.getElementById('eventModal').classList.add('open');
+    }
+
+    document.getElementById('btnOpenEventModal').addEventListener('click', () => openEventModal());
+
+    document.getElementById('btnSaveEvent').addEventListener('click', () => {
+      const id = document.getElementById('evId').value;
+      const title = document.getElementById('evTitle').value.trim();
+      const date = document.getElementById('evDate').value;
+      if (!title || !date) return alert('Vul een titel en datum in.');
+
+      const payload = {
+        id: id || 'ev_' + Date.now(),
+        title,
+        date,
+        allDay: document.getElementById('evAllDay').checked,
+        startTime: document.getElementById('evStartTime').value,
+        endTime: document.getElementById('evEndTime').value,
+        repeat: document.getElementById('evRepeat').value,
+        categoryId: document.getElementById('evCategory').value,
+        notes: document.getElementById('evNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = state.events.findIndex(e => e.id === id);
+        if (idx > -1) state.events[idx] = payload;
+      } else {
+        state.events.push(payload);
+      }
+
+      saveState();
+      closeModal('eventModal');
+      renderApp();
+    });
+
+    document.getElementById('btnDeleteEvent').addEventListener('click', () => {
+      const id = document.getElementById('evId').value;
+      if (confirm('Deze afspraak (en eventuele herhalingen) verwijderen?')) {
+        state.events = state.events.filter(e => e.id !== id);
+        saveState();
+        closeModal('eventModal');
+        renderApp();
+      }
+    });
+
+    // Controleer of een afspraak (incl. herhalingen) op een specifieke datum valt
+    function getEventsForDate(targetDate) {
+      const tStr = targetDate.getFullYear() + '-' + String(targetDate.getMonth() + 1).padStart(2, '0') + '-' + String(targetDate.getDate()).padStart(2, '0');
+      const tMidnight = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+
+      return state.events.filter(ev => {
+        const cat = state.categories.find(c => c.id === ev.categoryId);
+        if (cat && !cat.visible) return false;
+
+        const [y, m, d] = ev.date.split('-').map(Number);
+        const sMidnight = new Date(y, m - 1, d);
+        if (tMidnight < sMidnight) return false;
+        if (ev.date === tStr) return true;
+
+        const diffDays = Math.round((tMidnight - sMidnight) / (1000 * 60 * 60 * 24));
+        const dow = tMidnight.getDay(); // 0=Zo, 1=Ma, 2=Di, 3=Wo, 4=Do, 5=Vr, 6=Za
+
+        switch (ev.repeat) {
+          case 'elke_dag': return true;
+          case 'om_de_dag': return diffDays % 2 === 0;
+          case 'ma_wo_vrij': return [1, 3, 5].includes(dow);
+          case 'di_do_za': return [2, 4, 6].includes(dow);
+          case 'wekelijks': return dow === sMidnight.getDay();
+          case 'maandelijks': return tMidnight.getDate() === sMidnight.getDate();
+          case 'jaarlijks': return tMidnight.getDate() === sMidnight.getDate() && tMidnight.getMonth() === sMidnight.getMonth();
+          default: return false;
+        }
+      }).sort((a, b) => (b.allDay - a.allDay) || a.startTime.localeCompare(b.startTime));
+    }
+
+    /* ==========================================================
+       6. MODULES RENDERING
+       ========================================================== */
+    function renderApp() {
+      const main = document.getElementById('mainContent');
+      const headerTitle = document.getElementById('headerTitle');
+
+      if (state.currentModule === 'agenda') {
+        headerTitle.textContent = 'Agenda';
+        renderAgendaModule(main);
+      } else if (state.currentModule === 'vocht') {
+        headerTitle.textContent = 'Vocht (Limiet 1000 ml)';
+        renderVochtModule(main);
+      } else if (state.currentModule === 'voeding') {
+        headerTitle.textContent = 'Voeding';
+        renderVoedingModule(main);
+      } else if (state.currentModule === 'vervoer') {
+        headerTitle.textContent = 'Vervoer';
+        renderVervoerModule(main);
+      } else if (state.currentModule === 'dialyse') {
+        headerTitle.textContent = 'Dialyse Bloeddruk';
+        renderDialyseModule(main);
+      } else if (state.currentModule === 'medicatie') {
+        headerTitle.textContent = 'Medicatieinname lijst';
+        renderMedicatieModule(main);
+      } else if (state.currentModule === 'archief') {
+        headerTitle.textContent = 'Digitaal Archief';
+        renderArchiefModule(main);
+      } else if (state.currentModule === 'geluid') {
+        headerTitle.textContent = 'Geluid opnemen';
+        renderGeluidModule(main);
+      }
+    }
+
+    /* --- MODULE 1: AGENDA (Google Calendar Stijl) --- */
+    function renderAgendaModule(container) {
+      const year = state.viewDate.getFullYear();
+      const month = state.viewDate.getMonth();
+      const monthName = state.viewDate.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+
+      let html = `
+        <div class="cal-toolbar">
+          <div class="cal-nav">
+            <button class="icon-btn" style="width:40px;height:40px;" id="prevMonth"><span class="material-symbols-outlined">chevron_left</span></button>
+            <button class="icon-btn" style="width:40px;height:40px;" id="nextMonth"><span class="material-symbols-outlined">chevron_right</span></button>
+            <div class="cal-title">${monthName}</div>
+          </div>
+          <div class="view-switcher">
+            <button class="view-btn ${state.currentSub === 'month' ? 'active' : ''}" onclick="switchAgendaView('month')">Maand</button>
+            <button class="view-btn ${state.currentSub === 'list' ? 'active' : ''}" onclick="switchAgendaView('list')">Planning</button>
+          </div>
+        </div>
+      `;
+
+      if (state.currentSub === 'month') {
+        const firstDay = new Date(year, month, 1);
+        let startOffset = firstDay.getDay() - 1;
+        if (startOffset < 0) startOffset = 6; // Maandag als eerste dag
+
+        const startDate = new Date(year, month, 1 - startOffset);
+        const days = ['MA', 'DI', 'WO', 'DO', 'VR', 'ZA', 'ZO'];
+
+        html += `<div class="month-grid">`;
+        days.forEach(d => html += `<div class="weekday-header">${d}</div>`);
+
+        const todayStr = todayISO();
+        for (let i = 0; i < 42; i++) {
+          const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const cStr = cellDate.getFullYear() + '-' + String(cellDate.getMonth() + 1).padStart(2, '0') + '-' + String(cellDate.getDate()).padStart(2, '0');
+          const isOther = cellDate.getMonth() !== month;
+          const isToday = cStr === todayStr;
+          const dayEvents = getEventsForDate(cellDate);
+
+          html += `
+            <div class="day-cell ${isOther ? 'other-month' : ''} ${isToday ? 'today' : ''}" data-date="${cStr}">
+              <div class="day-num">${cellDate.getDate()}</div>
+              ${dayEvents.map(ev => {
+                const cat = state.categories.find(c => c.id === ev.categoryId) || { color: '#1a73e8' };
+                const timePrefix = ev.allDay ? '' : `${ev.startTime} `;
+                return `<div class="event-pill ${ev.allDay ? 'all-day' : ''}" style="background:${cat.color};" data-evid="${ev.id}">${timePrefix}${ev.title}</div>`;
+              }).join('')}
+            </div>
+          `;
+        }
+        html += `</div>`;
+      } else {
+        // Planning weergave (komende 30 dagen)
+        html += `<div class="agenda-list">`;
+        const base = new Date();
+        let count = 0;
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+          const evs = getEventsForDate(d);
+          if (evs.length > 0) {
+            count++;
+            const label = d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+            html += `
+              <div class="agenda-day-row">
+                <div class="agenda-date-col">${label}</div>
+                <div class="agenda-events-col">
+                  ${evs.map(ev => {
+                    const cat = state.categories.find(c => c.id === ev.categoryId) || { color: '#1a73e8', name: '' };
+                    const timeStr = ev.allDay ? 'Hele dag' : `${ev.startTime} - ${ev.endTime}`;
+                    return `
+                      <div class="event-pill" style="background:${cat.color};padding:8px 12px;font-size:14px;" data-evid="${ev.id}">
+                        <strong>${timeStr}</strong> | ${ev.title} <span style="opacity:0.85;">(${cat.name})</span>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }
+        }
+        if (count === 0) html += `<p style="color:var(--g-text-sub);">Geen geplande afspraken in de komende 30 dagen.</p>`;
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+
+      document.getElementById('prevMonth').addEventListener('click', () => {
+        state.viewDate = new Date(year, month - 1, 1);
+        renderApp();
+      });
+      document.getElementById('nextMonth').addEventListener('click', () => {
+        state.viewDate = new Date(year, month + 1, 1);
+        renderApp();
+      });
+
+      container.querySelectorAll('.day-cell').forEach(cell => {
+        cell.addEventListener('click', (e) => {
+          if (e.target.classList.contains('event-pill')) return;
+          openEventModal(cell.getAttribute('data-date'));
+        });
+      });
+
+      container.querySelectorAll('.event-pill').forEach(pill => {
+        pill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ev = state.events.find(item => item.id === pill.getAttribute('data-evid'));
+          if (ev) openEventModal(ev.date, ev);
+        });
+      });
+    }
+
+    window.switchAgendaView = function(sub) {
+      state.currentSub = sub;
+      renderApp();
+    };
+
+    /* --- MODULE 2: VOCHT --- */
+    function renderVochtModule(container) {
+      const today = todayISO();
+      const todayItems = state.vocht.filter(v => v.date === today);
+      const totalMl = todayItems.reduce((sum, item) => sum + Number(item.ml), 0);
+      const pct = Math.min(100, Math.round((totalMl / 1000) * 100));
+      const barColor = totalMl > 1000 ? 'var(--g-red)' : (totalMl >= 800 ? 'var(--g-amber)' : 'var(--g-green)');
+
+      const presets = [
+        { naam: 'Koffie', ml: 125 },
+        { naam: 'Thee', ml: 150 },
+        { naam: 'Water', ml: 200 },
+        { naam: 'Ranja', ml: 200 },
+        { naam: 'Frisdrank', ml: 250 },
+        { naam: 'Toetje', ml: 150 },
+        { naam: 'Waterijsje', ml: 50 }
+      ];
+
+      container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">water_drop</span> Vochtbalans Vandaag: ${totalMl} / 1000 ml</div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${pct}%;background:${barColor};"></div>
+          </div>
+          <div class="pos-grid">
+            ${presets.map(p => `<div class="pos-tile" onclick="addVocht('${p.naam}', ${p.ml})">${p.naam}<br><span style="font-size:13px;font-weight:400;">+${p.ml} ml</span></div>`).join('')}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="customVochtNaam" class="form-control" placeholder="Drankje">
+            <input type="number" id="customVochtMl" class="form-control" placeholder="ml" style="width:110px;">
+            <button class="btn-primary" onclick="addCustomVocht()">Toevoegen</button>
+          </div>
+        </div>
+        <div class="module-card">
+          <h3>Invoer Vandaag</h3>
+          <table class="data-table">
+            <thead><tr><th>Tijd</th><th>Soort</th><th>Hoeveelheid</th><th>Actie</th></tr></thead>
+            <tbody>
+              ${todayItems.slice().reverse().map(item => `
+                <tr>
+                  <td>${item.time}</td>
+                  <td>${item.naam}</td>
+                  <td><strong>${item.ml} ml</strong></td>
+                  <td><button class="btn-danger" style="padding:4px 8px;" onclick="delVocht(${item.id})">Wis</button></td>
+                </tr>
+              `).join('') || '<tr><td colspan="4">Nog niets geregistreerd vandaag.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.addVocht = function(naam, ml) {
+      const now = new Date();
+      state.vocht.push({
+        id: Date.now(),
+        date: todayISO(),
+        time: now.toTimeString().slice(0, 5),
+        naam,
+        ml
+      });
+      saveState();
+      renderApp();
+    };
+    window.addCustomVocht = function() {
+      const naam = document.getElementById('customVochtNaam').value.trim() || 'Overig';
+      const ml = parseInt(document.getElementById('customVochtMl').value, 10);
+      if (!ml) return alert('Vul milliliters in.');
+      addVocht(naam, ml);
+    };
+    window.delVocht = function(id) {
+      state.vocht = state.vocht.filter(v => v.id !== id);
+      saveState();
+      renderApp();
+    };
+
+    /* --- MODULE 3: VOEDING --- */
+    function renderVoedingModule(container) {
+      container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">restaurant</span> Voeding & Gewicht Registreren</div>
+          <div class="form-group">
+            <label>Maaltijd / Eten</label>
+            <input type="text" id="voedingText" class="form-control" placeholder="Bijv. 2 boterhammen kaas, warme maaltijd...">
+          </div>
+          <div class="form-group">
+            <label>Gewicht in kg (optioneel)</label>
+            <input type="number" step="0.1" id="voedingGewicht" class="form-control" placeholder="Bijv. 78.5">
+          </div>
+          <button class="btn-primary" onclick="addVoeding()">Opslaan</button>
+        </div>
+        <div class="module-card">
+          <h3>Recente Registraties</h3>
+          <table class="data-table">
+            <thead><tr><th>Datum & Tijd</th><th>Maaltijd</th><th>Gewicht</th><th></th></tr></thead>
+            <tbody>
+              ${state.voeding.slice().reverse().map(v => `
+                <tr>
+                  <td>${v.date} ${v.time}</td>
+                  <td>${v.text}</td>
+                  <td>${v.gewicht ? v.gewicht + ' kg' : '-'}</td>
+                  <td><button class="btn-danger" style="padding:4px 8px;" onclick="delVoeding(${v.id})">Wis</button></td>
+                </tr>
+              `).join('') || '<tr><td colspan="4">Geen gegevens.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    window.addVoeding = function() {
+      const text = document.getElementById('voedingText').value.trim();
+      const gewicht = document.getElementById('voedingGewicht').value;
+      if (!text && !gewicht) return alert('Vul een maaltijd of gewicht in.');
+      state.voeding.push({
+        id: Date.now(),
+        date: todayISO(),
+        time: new Date().toTimeString().slice(0, 5),
+        text: text || 'Gewichtsmeting',
+        gewicht
+      });
+      saveState();
+      renderApp();
+    };
+    window.delVoeding = function(id) {
+      state.voeding = state.voeding.filter(v => v.id !== id);
+      saveState();
+      renderApp();
+    };
+
+    /* --- MODULE 4: VERVOER --- */
+    function renderVervoerModule(container) {
+      container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">directions_car</span> Rit Registreren</div>
+          <div class="pos-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="pos-tile" onclick="selectVervoerType('Prive')">Privé</div>
+            <div class="pos-tile" onclick="selectVervoerType('Comtax')">Comtax</div>
+            <div class="pos-tile" onclick="selectVervoerType('Bluecab')">Bluecab</div>
+          </div>
+          <div class="form-group">
+            <label>Gekozen Vervoerder</label>
+            <input type="text" id="vervoerType" class="form-control" value="Prive">
+          </div>
+          <div class="form-group">
+            <label>Bestemming / Traject</label>
+            <input type="text" id="vervoerRoute" class="form-control" placeholder="Van - Naar">
+          </div>
+          <button class="btn-primary" onclick="addVervoer()">Rit Opslaan</button>
+        </div>
+        <div class="module-card">
+          <h3>Rittenlijst</h3>
+          <table class="data-table">
+            <thead><tr><th>Datum</th><th>Vervoer</th><th>Traject</th><th></th></tr></thead>
+            <tbody>
+              ${state.vervoer.slice().reverse().map(r => `
+                <tr>
+                  <td>${r.date} ${r.time}</td>
+                  <td><strong>${r.type}</strong></td>
+                  <td>${r.route}</td>
+                  <td><button class="btn-danger" style="padding:4px 8px;" onclick="delVervoer(${r.id})">Wis</button></td>
+                </tr>
+              `).join('') || '<tr><td colspan="4">Geen ritten geregistreerd.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    window.selectVervoerType = function(t) { document.getElementById('vervoerType').value = t; };
+    window.addVervoer = function() {
+      const type = document.getElementById('vervoerType').value.trim();
+      const route = document.getElementById('vervoerRoute').value.trim();
+      if (!route) return alert('Vul een bestemming in.');
+      state.vervoer.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), type, route });
+      saveState();
+      renderApp();
+    };
+    window.delVervoer = function(id) { state.vervoer = state.vervoer.filter(r => r.id !== id); saveState(); renderApp(); };
+
+    /* --- MODULE 5: DIALYSE BLOEDDRUK --- */
+    function renderDialyseModule(container) {
+      container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">monitor_heart</span> Bloeddruk & Dialyse</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">
+            <div><label>Bovendruk</label><input type="number" id="bpSys" class="form-control" placeholder="120"></div>
+            <div><label>Onderdruk</label><input type="number" id="bpDia" class="form-control" placeholder="80"></div>
+            <div><label>Hartslag</label><input type="number" id="bpPulse" class="form-control" placeholder="70"></div>
+          </div>
+          <div class="form-group">
+            <label>Moment / Opmerking</label>
+            <input type="text" id="bpNote" class="form-control" placeholder="Bijv. Voor dialyse / Na dialyse">
+          </div>
+          <button class="btn-primary" onclick="addDialyse()">Meting Opslaan</button>
+        </div>
+        <div class="module-card">
+          <h3>Meetwaarden</h3>
+          <table class="data-table">
+            <thead><tr><th>Datum</th><th>Bloeddruk</th><th>Pols</th><th>Notitie</th><th></th></tr></thead>
+            <tbody>
+              ${state.dialyse.slice().reverse().map(m => `
+                <tr>
+                  <td>${m.date} ${m.time}</td>
+                  <td><strong>${m.sys}/${m.dia}</strong></td>
+                  <td>${m.pulse || '-'}</td>
+                  <td>${m.note}</td>
+                  <td><button class="btn-danger" style="padding:4px 8px;" onclick="delDialyse(${m.id})">Wis</button></td>
+                </tr>
+              `).join('') || '<tr><td colspan="5">Geen metingen.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    window.addDialyse = function() {
+      const sys = document.getElementById('bpSys').value;
+      const dia = document.getElementById('bpDia').value;
+      const pulse = document.getElementById('bpPulse').value;
+      const note = document.getElementById('bpNote').value.trim();
+      if (!sys || !dia) return alert('Vul boven- en onderdruk in.');
+      state.dialyse.push({ id: Date.now(), date: todayISO(), time: new Date().toTimeString().slice(0, 5), sys, dia, pulse, note });
+      saveState();
+      renderApp();
+    };
+    window.delDialyse = function(id) { state.dialyse = state.dialyse.filter(m => m.id !== id); saveState(); renderApp(); };
+
+    /* --- MODULE 6: MEDICATIEINNAME LIJST --- */
+    function renderMedicatieModule(container) {
+      const today = todayISO();
+      container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">medication</span> Medicatie Vandaag (${today})</div>
+          ${state.medicatie.map(med => {
+            const done = med.ingenomenDatum === today;
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--g-border);border-radius:8px;margin-bottom:8px;background:${done ? '#e6f4ea' : '#fff'};">
+                <div>
+                  <strong style="font-size:16px;">${med.naam}</strong><br>
+                  <span style="color:var(--g-text-sub);font-size:13px;">Tijdstip: ${med.tijd}</span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="${done ? 'btn-today' : 'btn-primary'}" onclick="toggleMed(${med.id})">
+                    ${done ? '✓ Ingenomen' : 'Innemen'}
+                  </button>
+                  <button class="btn-danger" style="padding:8px;" onclick="delMed(${med.id})">Wis</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="module-card">
+          <h3>Medicijn Toevoegen</h3>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="newMedNaam" class="form-control" placeholder="Naam medicijn">
+            <input type="time" id="newMedTijd" class="form-control" value="08:00" style="width:130px;">
+            <button class="btn-primary" onclick="addMed()">Toevoegen</button>
+          </div>
+        </div>
+      `;
+    }
+    window.toggleMed = function(id) {
+      const med = state.medicatie.find(m => m.id === id);
+      if (med) {
+        med.ingenomenDatum = (med.ingenomenDatum === todayISO()) ? '' : todayISO();
+        saveState();
+        renderApp();
+      }
+    };
+    window.addMed = function() {
+      const naam = document.getElementById('newMedNaam').value.trim();
+      const tijd = document.getElementById('newMedTijd').value;
+      if (!naam) return alert('Vul een medicijnnaam in.');
+      state.medicatie.push({ id: Date.now(), naam, tijd, ingenomenDatum: '' });
+      saveState();
+      renderApp();
+    };
+    window.delMed = function(id) { state.medicatie = state.medicatie.filter(m => m.id !== id); saveState(); renderApp(); };
+
+    /* --- MODULE 7: DIGITAAL ARCHIEF --- */
+    function renderArchiefModule(container) {
+      container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">folder_open</span> Digitaal Archief & Back-up</div>
+          <div class="form-group">
+            <label>Titel Document / Notitie</label>
+            <input type="text" id="archTitle" class="form-control" placeholder="Bijv. Uitslag bloedonderzoek">
+          </div>
+          <div class="form-group">
+            <label>Inhoud / Gegevens</label>
+            <textarea id="archBody" class="form-control" rows="3" placeholder="Plak tekst of notitie..."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="addArchief()">Opslaan in Archief</button>
+            <button class="btn-today" onclick="exportBackup()">Volledige Back-up Downloaden (.json)</button>
+          </div>
+        </div>
+        <div class="module-card">
+          <h3>Opgeslagen Items</h3>
+          ${state.archief.slice().reverse().map(a => `
+            <div style="padding:12px;border-bottom:1px solid var(--g-border);">
+              <div style="display:flex;justify-content:space-between;">
+                <strong>${a.title} (${a.date})</strong>
+                <button class="btn-danger" style="padding:4px 8px;" onclick="delArchief(${a.id})">Wis</button>
+              </div>
+              <p style="margin-top:6px;white-space:pre-wrap;color:var(--g-text-sub);">${a.body}</p>
+            </div>
+          `).join('') || '<p>Het archief is nog leeg.</p>'}
+        </div>
+      `;
+    }
+    window.addArchief = function() {
+      const title = document.getElementById('archTitle').value.trim();
+      const body = document.getElementById('archBody').value.trim();
+      if (!title) return alert('Vul een titel in.');
+      state.archief.push({ id: Date.now(), date: todayISO(), title, body });
+      saveState();
+      renderApp();
+    };
+    window.delArchief = function(id) { state.archief = state.archief.filter(a => a.id !== id); saveState(); renderApp(); };
+    window.exportBackup = function() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `LWagt_Backup_${todayISO()}.json`;
+      a.click();
+    };
+
+    /* --- MODULE 8: GELUID OPNEMEN --- */
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let savedRecordings = [];
+
+    function renderGeluidModule(container) {
+      container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">mic</span> Geluid Opnemen</div>
+          <p style="margin-bottom:16px;color:var(--g-text-sub);">Neem een spraaknotitie of gesprek op via de microfoon van je tablet of telefoon.</p>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <button class="btn-primary" id="btnStartRec" onclick="startRecording()">● Opname Starten</button>
+            <button class="btn-danger" id="btnStopRec" onclick="stopRecording()" disabled>■ Stoppen</button>
+            <span id="recStatus" style="font-weight:500;color:var(--g-red);"></span>
+          </div>
+        </div>
+        <div class="module-card">
+          <h3>Opnames in deze sessie</h3>
+          <div id="recordingsList">
+            ${savedRecordings.length === 0 ? '<p style="color:var(--g-text-sub);">Nog geen opnames gemaakt.</p>' : ''}
+            ${savedRecordings.map((rec, i) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g-border);flex-wrap:wrap;gap:10px;">
+                <div><strong>Opname #${i + 1}</strong> (${rec.time})</div>
+                <audio controls src="${rec.url}"></audio>
+                <a href="${rec.url}" download="Opname_${rec.time.replace(':','-')}.webm" class="btn-today" style="text-decoration:none;">Downloaden</a>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.startRecording = async function() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          savedRecordings.push({ url, time: new Date().toTimeString().slice(0, 5) });
+          stream.getTracks().forEach(t => t.stop());
+          renderApp();
+        };
+        mediaRecorder.start();
+        document.getElementById('btnStartRec').disabled = true;
+        document.getElementById('btnStopRec').disabled = false;
+        document.getElementById('recStatus').textContent = 'Bezig met opnemen...';
+      } catch (err) {
+        alert('Microfoon kon niet worden geopend. Controleer de browserrechten.');
+      }
+    };
+
+    window.stopRecording = function() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    };
+
+    // Start applicatie
+    renderSidebarCategories();
+    renderApp();
+  </script>
+</body>
+</html>
+ 
