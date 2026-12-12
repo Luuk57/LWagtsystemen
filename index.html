@@ -931,6 +931,8 @@
       navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW info:', err));
     }
 
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzX8AiBfvfHChK6Fo4qBXN0hasaMhwc63UbgPJYfOGFcVWAKAztT6BDuwR275fk8Ubvxg/exec';
+
     const defaultCategories = [
       { id: 'cat_agenda', name: 'Agenda / Algemeen', color: '#1a73e8', visible: true, locked: true },
       { id: 'cat_vocht', name: 'Vocht', color: '#0288d1', visible: true, locked: false },
@@ -948,11 +950,16 @@
     const defaultVervoerders = ['Luuk', 'Jenny'];
     const defaultRoutes = ['Stadskanaal - Emmen', 'Emmen - Stadskanaal'];
 
+    const savedSettings = JSON.parse(localStorage.getItem('lw_settings')) || {};
+    if (!savedSettings.scriptUrl) {
+      savedSettings.scriptUrl = DEFAULT_SCRIPT_URL;
+    }
+    if (!savedSettings.vochtLimiet) {
+      savedSettings.vochtLimiet = 1000;
+    }
+
     let state = {
-      settings: JSON.parse(localStorage.getItem('lw_settings')) || {
-        scriptUrl: '',
-        vochtLimiet: 1000
-      },
+      settings: savedSettings,
       drinks: JSON.parse(localStorage.getItem('lw_drinks')) || defaultDrinks,
       selectedDrink: localStorage.getItem('lw_selected_drink') || 'Koffie',
       vervoerLists: JSON.parse(localStorage.getItem('lw_vervoer_lists')) || {
@@ -1109,7 +1116,7 @@
         if (json.status === 'ok' && json.data) {
           const d = json.data;
           if (d.settings && Object.keys(d.settings).length > 0) {
-            state.settings = { ...state.settings, ...d.settings, scriptUrl: url };
+            state.settings = { ...state.settings, ...d.settings, scriptUrl: d.settings.scriptUrl || url };
             if (d.settings.drinksJson) {
               try {
                 const parsedDrinks = JSON.parse(d.settings.drinksJson);
@@ -2240,7 +2247,7 @@
         <div class="module-card" style="border:2px solid var(--g-blue);">
           <div class="module-title"><span class="material-symbols-outlined" style="color:var(--g-blue);">cloud_sync</span> Google Spreadsheet Koppeling (Code.gs Link) & Instellingen</div>
           <p style="margin-bottom:14px;color:var(--g-text-sub);font-size:14px;">
-            Plak hieronder de Web-app URL van je Google Apps Script (<code>Code.gs</code>). Alle gegevens en zelflerende lijsten worden automatisch in je Google Spreadsheet opgeslagen.
+            Hieronder staat de Web-app URL van je Google Apps Script (<code>Code.gs</code>). Bij opslaan worden alleen de instellingen bijgewerkt zonder bestaande gegevens in andere tabbladen te overschrijven.
           </p>
           <div class="form-group">
             <label>Google Apps Script URL (Code.gs link)</label>
@@ -2310,11 +2317,50 @@
     };
 
     window.saveGoogleSettings = async function() {
-      state.settings.scriptUrl = document.getElementById('settingScriptUrl').value.trim();
-      state.settings.vochtLimiet = Number(document.getElementById('settingVochtLimiet').value) || 1000;
-      await saveState();
-      alert('Instellingen opgeslagen en gesynchroniseerd met Google Spreadsheet!');
+      const newUrl = document.getElementById('settingScriptUrl').value.trim();
+      const newLimiet = Number(document.getElementById('settingVochtLimiet').value) || 1000;
+
+      state.settings.scriptUrl = newUrl;
+      state.settings.vochtLimiet = newLimiet;
+      saveLocal();
+
+      if (!newUrl) {
+        setSyncStatus('', 'Geen Sheet-link');
+        alert('Instellingen lokaal opgeslagen.');
+        return;
+      }
+
+      setSyncStatus('busy', 'Instellingen opslaan...');
+      try {
+        const res = await fetch(newUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveSettings',
+            settings: {
+              scriptUrl: newUrl,
+              vochtLimiet: newLimiet,
+              drinksJson: JSON.stringify(state.drinks),
+              selectedDrink: state.selectedDrink,
+              vervoerListsJson: JSON.stringify(state.vervoerLists)
+            }
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          setSyncStatus('ok', 'Sheet OK');
+          await pullFromGoogleSheet(false);
+          alert('Instellingen veilig opgeslagen zonder bestaande Sheet-data te overschrijven.');
+        } else {
+          setSyncStatus('err', 'Fout in Sheet');
+          alert('Instellingen lokaal opgeslagen; controleer of Code.gs actie "saveSettings" ondersteunt.');
+        }
+      } catch (e) {
+        setSyncStatus('err', 'Offline / Fout');
+        alert('Instellingen lokaal opgeslagen, maar verbinden met de Sheet lukte nu niet.');
+      }
     };
+
     window.addArchief = function() {
       const title = document.getElementById('archTitle').value.trim();
       const body = document.getElementById('archBody').value.trim();
