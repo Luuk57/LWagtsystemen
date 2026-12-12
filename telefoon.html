@@ -667,23 +667,64 @@
     table.data-table th, table.data-table td { padding: 10px; border-bottom: 1px solid var(--g-border); text-align: left; font-size: 14px; }
     table.data-table th { background: #f8f9fa; font-weight: 700; }
 
-    /* Telefoon-optimalisatie (compact scherm, grotere tikvlakken, strakke header) */
-    @media (max-width: 767px) {
-      header { padding: 0 6px; gap: 4px; }
-      .app-brand { font-size: 15px; gap: 6px; }
-      .brand-logo { width: 32px; height: 32px; font-size: 14px; }
-      .icon-btn { width: 38px; height: 38px; }
-      .btn-today { padding: 6px 8px; font-size: 12px; }
-      .sync-badge { padding: 5px 8px; font-size: 11px; }
-      main.content { padding: 10px; }
-      .module-card { padding: 14px; border-radius: 10px; }
-      .pos-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .pos-tile { padding: 16px 6px; font-size: 18px; min-height: 54px; }
-      .big-transport-btn { padding: 18px 12px; font-size: 17px; min-height: 58px; }
-      .day-cell { min-height: 76px; padding: 3px; }
-      .event-pill { font-size: 10px; padding: 2px 4px; }
-      table.data-table th, table.data-table td { padding: 7px 6px; font-size: 12px; }
+    /* Apparaat-keuzeknoppen (Telefoon / Tablet / Standaard) */
+    .device-switch-bar {
+      display: flex;
+      gap: 6px;
+      padding: 0 16px 12px 16px;
     }
+    .device-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--g-border);
+      background: var(--g-bg);
+      color: var(--g-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .device-btn:hover { background: #e8f0fe; border-color: var(--g-blue); }
+    .device-btn.active {
+      background: var(--g-blue);
+      color: #ffffff;
+      border-color: var(--g-blue);
+    }
+    .header-device-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--g-border);
+      background: var(--g-surface);
+      color: var(--g-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .header-device-pill:hover { background: #f1f3f4; }
+
+    /* Telefoon-weergave */
+    header { padding: 0 6px; gap: 4px; }
+    .app-brand { font-size: 15px; gap: 6px; }
+    .brand-logo { width: 32px; height: 32px; font-size: 14px; }
+    .icon-btn { width: 38px; height: 38px; }
+    .btn-today { padding: 6px 8px; font-size: 12px; }
+    .sync-badge { padding: 5px 8px; font-size: 11px; }
+    main.content { padding: 10px; }
+    .module-card { padding: 14px; border-radius: 10px; }
+    .pos-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pos-tile { padding: 16px 6px; font-size: 18px; min-height: 54px; }
+    .big-transport-btn { padding: 18px 12px; font-size: 17px; min-height: 58px; }
+    .day-cell { min-height: 76px; padding: 3px; }
+    .event-pill { font-size: 10px; padding: 2px 4px; }
+    table.data-table th, table.data-table td { padding: 7px 6px; font-size: 12px; }
 
   </style>
 </head>
@@ -702,6 +743,10 @@
       <button class="icon-btn" id="btnRefreshApp" title="Verversen / Ophalen uit Sheet" aria-label="Verversen">
         <span class="material-symbols-outlined">refresh</span>
       </button>
+      <button class="header-device-pill" onclick="openDeviceChoiceModal()" title="Kies weergave: Telefoon of Tablet">
+        <span class="material-symbols-outlined" style="font-size:17px;">smartphone</span>
+        <span>Telefoon</span>
+      </button>
       <button class="icon-btn" id="btnFullscreen" title="Volledig beeld" aria-label="Volledig beeld">
         <span class="material-symbols-outlined" id="fullscreenIcon">fullscreen</span>
       </button>
@@ -717,6 +762,20 @@
 
     <!-- Uitschuifbaar Zijmenu met Submenu's -->
     <aside class="sidebar" id="sidebar">
+      <div style="padding:12px 16px 4px 16px;font-size:11px;font-weight:700;color:var(--g-text-sub);text-transform:uppercase;letter-spacing:0.5px;">Apparaat weergave</div>
+      <div class="device-switch-bar">
+        <a href="./telefoon.html" class="device-btn active">
+          <span class="material-symbols-outlined" style="font-size:18px;">smartphone</span>
+          <span>Telefoon</span>
+        </a>
+        <a href="./tablet.html" class="device-btn ">
+          <span class="material-symbols-outlined" style="font-size:18px;">tablet_android</span>
+          <span>Tablet</span>
+        </a>
+        <a href="./index.html" class="device-btn " title="Standaard / Automatisch">
+          <span class="material-symbols-outlined" style="font-size:18px;">devices</span>
+        </a>
+      </div>
       <div class="fab-create-wrapper">
         <button class="btn-create-google" id="btnOpenEventModal">
           <svg width="24" height="24" viewBox="0 0 24 24">
@@ -917,6 +976,35 @@
         <button class="btn-danger" id="btnDeleteEvent" style="margin-right:auto;display:none;">Verwijderen</button>
         <button class="btn-today" onclick="closeModal('eventModal')">Annuleren</button>
         <button class="btn-primary" id="btnSaveEvent">Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Apparaat Kiezen (Telefoon / Tablet) -->
+  <div class="modal-overlay" id="deviceChoiceModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Kies Apparaat Weergave</h3>
+        <button class="icon-btn" style="width:36px;height:36px;" onclick="closeModal('deviceChoiceModal')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <p style="color:var(--g-text-sub);margin-bottom:14px;font-size:14px;">
+        Schakel direct over naar de versie voor jouw scherm. Al je gegevens blijven behouden.
+      </p>
+      <div class="choice-btn-stack">
+        <a href="./telefoon.html" class="choice-btn" style="text-decoration:none;">
+          <span class="material-symbols-outlined" style="color:var(--g-blue);">smartphone</span>
+          <span>Telefoon (telefoon.html)</span>
+        </a>
+        <a href="./tablet.html" class="choice-btn" style="text-decoration:none;">
+          <span class="material-symbols-outlined" style="color:var(--g-green);">tablet_android</span>
+          <span>Tablet (tablet.html)</span>
+        </a>
+        <a href="./index.html" class="choice-btn" style="text-decoration:none;">
+          <span class="material-symbols-outlined" style="color:var(--g-text-sub);">devices</span>
+          <span>Standaard / Automatisch (index.html)</span>
+        </a>
       </div>
     </div>
   </div>
@@ -1344,6 +1432,9 @@
     });
 
     /* Modals & Agenda Klikken */
+    function openDeviceChoiceModal() {
+      document.getElementById('deviceChoiceModal').classList.add('open');
+    }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function isVochtEvent(ev) {
@@ -2263,6 +2354,24 @@
 
     function renderArchiefModule(container) {
       container.innerHTML = `
+        <div class="module-card">
+          <div class="module-title"><span class="material-symbols-outlined">devices</span> Weergave Kiezen: Telefoon of Tablet</div>
+          <p style="margin-bottom:12px;color:var(--g-text-sub);font-size:14px;">
+            Kies hier welke lay-out je wilt openen. Alle gegevens en instellingen worden gedeeld tussen Telefoon, Tablet en Standaard.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="./telefoon.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;outline:3px solid #1557b0;">
+              <span class="material-symbols-outlined">smartphone</span> Telefoon Versie
+            </a>
+            <a href="./tablet.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:#5f6368;">
+              <span class="material-symbols-outlined">tablet_android</span> Tablet Versie
+            </a>
+            <a href="./index.html" class="btn-today" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+              <span class="material-symbols-outlined">devices</span> Standaard (Auto)
+            </a>
+          </div>
+        </div>
+
         <div class="module-card" style="border:2px solid var(--g-blue);">
           <div class="module-title"><span class="material-symbols-outlined" style="color:var(--g-blue);">cloud_sync</span> Google Spreadsheet Koppeling (Code.gs Link) & Instellingen</div>
           <p style="margin-bottom:14px;color:var(--g-text-sub);font-size:14px;">
